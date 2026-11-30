@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ورود به سامانه درخواست سفر</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+</head>
+<body>
+<main class="login-page">
+
+    <!-- ستون فرم (سمت راست در حالت راست‌چین) -->
+    <section class="login-panel">
+        <div class="login-box">
+            <h1>ورود به سامانه درخواست سفر</h1>
+            <p class="login-lead">برای ثبت و پیگیری درخواست‌های سفر وارد شوید.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="field{% if field.errors %} has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                        {% if field.field.widget.input_type == 'password' %}
+                            <div class="password-wrap">
+                                {{ field }}
+                                <button type="button" class="toggle-pass" aria-label="نمایش یا پنهان کردن رمز عبور">نمایش</button>
+                            </div>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <ul class="field-errors">
+                                {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                {% if request.GET.next %}
+                    <input type="hidden" name="next" value="{{ request.GET.next }}">
+                {% endif %}
+
+                <button type="submit" class="btn-login">ورود</button>
+            </form>
+
+            <div class="login-footer">
+                <a href="#">رمز عبور را فراموش کرده‌اید؟</a>
+                <a href="{% url 'accounts:signup' %}">ساخت حساب جدید</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ستون تصویری: مسیر درخواست = مراحل واقعی فرآیند -->
+    <aside class="route-panel" aria-hidden="true">
+        <div class="route-copy">
+            <h2>از ثبت تا تأیید،<br>مسیر درخواست شما شفاف است</h2>
+            <p>وضعیت هر درخواست سفر را در هر مرحله ببینید.</p>
+        </div>
+
+        <svg class="route-svg" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <mask id="route-reveal">
+                    <path class="route-mask" pathLength="1"
+                          d="M350 210 C290 40 170 40 120 140 C90 195 60 150 50 70"
+                          fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                </mask>
+            </defs>
+
+            <!-- مسیر نقطه‌چین که با ماسک آرام آرام ظاهر می‌شود -->
+            <path d="M350 210 C290 40 170 40 120 140 C90 195 60 150 50 70"
+                  fill="none" stroke="#A3CCA1" stroke-width="3"
+                  stroke-dasharray="2 9" stroke-linecap="round" mask="url(#route-reveal)"/>
+
+            <g class="stop stop-1">
+                <circle cx="350" cy="210" r="9" fill="#A3CCA1"/>
+                <circle cx="350" cy="210" r="16" fill="none" stroke="#A3CCA1" stroke-opacity=".35"/>
+                <text x="350" y="242" text-anchor="middle">ثبت درخواست</text>
+            </g>
+            <g class="stop stop-2">
+                <circle cx="231" cy="74" r="9" fill="#fff"/>
+                <circle cx="231" cy="74" r="16" fill="none" stroke="#fff" stroke-opacity=".3"/>
+                <text x="231" y="46" text-anchor="middle">بررسی مدیر</text>
+            </g>
+            <g class="stop stop-3">
+                <circle cx="50" cy="70" r="9" fill="#A3CCA1"/>
+                <circle cx="50" cy="70" r="16" fill="none" stroke="#A3CCA1" stroke-opacity=".35"/>
+                <text x="50" y="44" text-anchor="middle">تأیید و صدور</text>
+            </g>
+        </svg>
+    </aside>
+
+</main>
+
+<script>
+    // ارقام فارسی/عربی در شماره و کد امنیتی به انگلیسی تبدیل شوند
+    ['id_username', 'id_captcha_1'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function () {
+            el.value = el.value.replace(/[\u06F0-\u06F9\u0660-\u0669]/g, function (d) {
+                var c = d.charCodeAt(0);
+                return c >= 1776 ? c - 1776 : c - 1632;
+            });
+        });
+    });
+
+    // نمایش / پنهان کردن رمز عبور
+    document.querySelectorAll('.toggle-pass').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = btn.parentElement.querySelector('input');
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'پنهان' : 'نمایش';
+        });
+    });
+</script>
+</body>
+</html>

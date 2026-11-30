@@ -1,0 +1,387 @@
+/* ==========================================
+   TRAVEL PAGE
+========================================== */
+
+.travel-title {
+    font-family: "Vazirmatn", sans-serif;
+    margin-bottom: 22px;
+    color: #2F3A4A;
+    font-size: 32px;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* ==========================
+   MAIN CARD
+========================== */
+
+.travel-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .06);
+    border: 1px solid #edf0ee;
+}
+
+/* ==========================
+   INFO ROW
+========================== */
+
+.travel-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    direction: rtl;
+    text-align: right;
+
+    padding: 16px 0;
+
+    border-bottom: 1px solid #f1f3f2;
+}
+
+.travel-row:last-child {
+    border-bottom: none;
+}
+
+/* ==========================
+   LABELS
+========================== */
+
+.travel-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-family: "Vazirmatn", sans-serif;
+    color: #7d8896;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.travel-label i {
+    color: #A3CCA1;
+    font-size: 16px;
+}
+
+/* ==========================
+   VALUES
+========================== */
+
+.travel-value {
+    font-family: "Vazirmatn", sans-serif;
+    color: #2F3A4A;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.address {
+    max-width: 70%;
+    line-height: 2;
+    text-align: left;
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
+}
+
+/* ==========================
+   STATUS SELECT
+========================== */
+
+.travel-select {
+    font-family: "Vazirmatn", sans-serif;
+
+    min-width: 170px;
+
+    padding: 10px 16px;
+
+    border-radius: 12px;
+    border: 1px solid #d8ded9;
+
+    background: #ffffff;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: .25s;
+    cursor: pointer;
+}
+
+.travel-select:hover {
+    border-color: #A3CCA1;
+}
+
+.travel-select:focus {
+    outline: none;
+    border-color: #A3CCA1;
+    box-shadow: 0 0 0 4px rgba(163, 204, 161, .20);
+}
+
+/* ==========================
+   STATUS BADGE
+========================== */
+
+.travel-badge {
+    background: #A3CCA1;
+    color: white;
+
+    padding: 8px 18px;
+
+    border-radius: 30px;
+
+    font-family: "Vazirmatn", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ==========================
+   ROUTE INFO
+========================== */
+
+#route-info {
+
+    background: #ffffff;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+
+    border-radius: 18px;
+
+    text-align: center;
+
+    font-family: "Vazirmatn", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+
+    color: #2F3A4A;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .05);
+
+    border: 1px solid #edf0ee;
+}
+
+/* ==========================
+   FINISHED BOX
+========================== */
+
+.trip-finished {
+
+    display: none;
+
+    background: #ecfdf5;
+
+    border: 2px solid #10b981;
+
+    border-radius: 20px;
+
+    padding: 30px;
+
+    text-align: center;
+
+    margin-bottom: 20px;
+
+    font-family: "Vazirmatn", sans-serif;
+}
+
+.finish-icon {
+    font-size: 54px;
+    margin-bottom: 12px;
+}
+
+.trip-finished h3 {
+    color: #065f46;
+    margin-bottom: 10px;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.trip-finished p {
+    color: #4b5563;
+    font-size: 15px;
+}
+
+/* ==========================
+   BUTTON
+========================== */
+
+#trip-actions {
+    display: none;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.back-btn {
+
+    display: inline-block;
+
+    background: #2F3A4A;
+
+    color: white;
+
+    text-decoration: none;
+
+    padding: 13px 28px;
+
+    border-radius: 14px;
+
+    font-family: "Vazirmatn", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+
+    transition: .25s;
+}
+
+.back-btn:hover {
+    background: #1F2B38;
+    transform: translateY(-1px);
+}
+
+/* ==========================
+   MAP
+========================== */
+
+#map {
+    width: 100%;
+    height: 70vh;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+
+    border: 1px solid #edf0ee;
+}
+
+/* ==========================
+   MOBILE
+========================== */
+
+@media (max-width: 768px) {
+
+    .travel-title {
+        font-size: 26px;
+    }
+
+    .travel-card {
+        padding: 18px;
+    }
+
+    .travel-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .address {
+        max-width: 100%;
+    }
+
+    .travel-select {
+        width: 100%;
+    }
+
+    #route-info {
+        font-size: 16px;
+    }
+
+}
+
+.car-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.car-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2F3A4A;
+}
+
+.car-color {
+    color: #7d8896;
+    font-weight: 500;
+    margin-right: 6px;
+}
+
+/* Iranian Plate */
+
+/* ===========================
+   Iranian License Plate
+=========================== */
+
+.plate-display {
+    display: inline-flex;
+    align-items: stretch;
+    border: 3px solid #222;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    direction: ltr;
+    height: 40px;
+    width: 200px;
+    font-family: Tahoma, sans-serif;
+}
+
+.plate-display > span:not(.plate-iran) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: #111;
+    border-right: 2px solid #222;
+}
+
+.plate-num2 {
+    width: 65px;
+}
+
+.plate-letter {
+    width: 55px;
+    font-size: 34px;
+}
+
+.plate-num3 {
+    width: 90px;
+}
+
+.plate-city {
+    width: 55px;
+}
+
+.plate-iran {
+    width: 70px;
+
+    background: #184b9b;
+    color: #fff;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.flag {
+    width: 20px;
+    height: 13px;
+
+    margin-bottom: 4px;
+
+    background: linear-gradient(
+            to bottom,
+            #239f40 33%,
+            #fff 33%,
+            #fff 66%,
+            #da0000 66%
+    );
+
+    border-radius: 2px;
+}

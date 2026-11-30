@@ -1,0 +1,386 @@
+/* =========================
+   Page Background
+========================= */
+
+body {
+    background: #f7faf8;
+}
+
+/* =========================
+   Search Card
+========================= */
+
+.search-card {
+    max-width: 1200px;
+    margin: 25px auto;
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .08);
+}
+
+.search-header {
+    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
+    color: #fff;
+    padding: 20px 25px;
+}
+
+.search-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.search-form {
+    padding: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.form-group {
+    flex: 1;
+    min-width: 220px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 45px;
+    padding: 0 14px;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    background: #fafafa;
+    font-size: 14px;
+    transition: .25s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #A3CCA1;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(163, 204, 161, .15);
+}
+
+.pages-btn {
+    height: 45px;
+    padding: 0 28px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.pages-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(163, 204, 161, .35);
+}
+
+/* =========================
+   Table Container
+========================= */
+
+.table-container {
+    max-width: 1200px;
+    margin: 25px auto;
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .08);
+}
+
+.table-header {
+    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
+    color: #fff;
+    padding: 20px 25px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.ticket-count {
+    background: rgba(255, 255, 255, .18);
+    backdrop-filter: blur(8px);
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+/* =========================
+   Table
+========================= */
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    direction: rtl;
+}
+
+.modern-table thead {
+    background: #f7f9f8;
+}
+
+.modern-table th {
+    padding: 16px;
+    color: #2F3A4A;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 2px solid #edf0ef;
+    white-space: nowrap;
+}
+
+.modern-table td {
+    padding: 16px;
+    font-size: 14px;
+    color: #555;
+    border-bottom: 1px solid #f0f0f0;
+    transition: .25s;
+    vertical-align: middle;
+}
+
+.modern-table tbody tr:hover {
+    background: #f7faf8;
+}
+
+.modern-table tbody tr:hover td {
+    color: #2F3A4A;
+}
+
+/* =========================
+   Status Badges
+========================= */
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.status-open {
+    background: rgba(0, 102, 204, .12);
+    color: #0066cc;
+}
+
+.status-pending {
+    background: rgba(255, 193, 7, .15);
+    color: #c79100;
+}
+
+.status-closed {
+    background: rgba(40, 167, 69, .14);
+    color: #198754;
+}
+
+.status-in-progress {
+    background: rgba(102, 51, 204, .12);
+    color: #6633cc;
+}
+
+/* =========================
+   Action Button
+========================= */
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 16px;
+
+    background: #2F3A4A;
+    color: #fff;
+
+    border-radius: 10px;
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: .25s;
+}
+
+.action-btn:hover {
+    background: #A3CCA1;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* =========================
+   Empty State
+========================= */
+
+.empty-message {
+    padding: 0 !important;
+}
+
+.empty-state {
+    padding: 50px;
+    text-align: center;
+}
+
+.empty-state p {
+    margin: 0;
+    color: #999;
+    font-size: 15px;
+}
+
+/* =========================
+   Pagination
+========================= */
+
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    padding: 25px;
+
+    border-top: 1px solid #f0f0f0;
+}
+
+.page-btn {
+    min-width: 42px;
+    height: 42px;
+
+    padding: 0 14px;
+
+    border-radius: 12px;
+
+    background: #f7f9f8;
+    color: #2F3A4A;
+
+    text-decoration: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: .25s;
+}
+
+.page-btn:hover {
+    background: #A3CCA1;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.page-btn.active {
+    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
+    color: #fff;
+    box-shadow: 0 5px 15px rgba(163, 204, 161, .35);
+}
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 768px) {
+
+    .search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-group {
+        min-width: 100%;
+    }
+
+    .pages-btn {
+        width: 100%;
+    }
+
+    .table-header {
+        text-align: center;
+        justify-content: center;
+    }
+
+    .modern-table th,
+    .modern-table td {
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+
+    .pagination-wrapper {
+        gap: 6px;
+        padding: 18px;
+    }
+
+    .page-btn {
+        min-width: 38px;
+        height: 38px;
+        font-size: 13px;
+        border-radius: 10px;
+    }
+
+    .status-badge {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    .action-btn {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    .empty-state {
+        padding: 35px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .search-card,
+    .table-container {
+        margin: 15px 10px;
+    }
+
+    .search-header,
+    .table-header {
+        padding: 18px;
+    }
+
+    .search-form {
+        padding: 18px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    .ticket-count {
+        font-size: 13px;
+    }
+
+    .modern-table th,
+    .modern-table td {
+        padding: 10px 8px;
+    }
+}

@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ticket: {{ ticket.subject }}{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'ticket/details.css' %}">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="main-wrapper">
+
+        <div class="chat-card">
+
+            <!-- HEADER -->
+            <div class="chat-header">
+
+                <div class="ticket-info">
+                    <a href="{% url 'ticket:ticket_list' %}" class="back-link">←</a>
+
+                    <div class="info-text">
+                        <h2 class="subject">{{ ticket.subject }}</h2>
+                        <span class="ticket-meta">
+                        ID: #{{ ticket.id }} | {{ ticket.get_persian_date_time }}
+                    </span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+
+                    {% if request.user.is_admin %}
+                        <form method="post"
+                              action="{% url 'ticket:change_status' ticket.id %}"
+                              id="statusForm">
+
+                            {% csrf_token %}
+
+                            <select name="status"
+                                    id="statusSelect"
+                                    class="status-dropdown">
+
+                                {% for key, value in ticket.STATUS_CHOICES %}
+                                    <option value="{{ key }}"
+                                            {% if ticket.status == key %}selected{% endif %}>
+                                        {{ value }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="status-pill status-{{ ticket.status|lower }}">
+                            {{ ticket.status }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- CHAT -->
+
+            <div class="chat-body" id="chatBox">
+
+                <!-- Original Ticket -->
+
+                <div class="message user">
+
+                    <div class="bubble">
+
+                        <p>{{ ticket.text }}</p>
+
+                        {% if ticket.file %}
+                            <a href="{{ ticket.file.url }}" class="file-attach">
+                                📎 Attachment
+                            </a>
+                        {% endif %}
+
+                        <span class="time">
+                        {{ ticket.get_persian_date_time|slice:":20" }}
+                    </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Replies -->
+
+                {% for reply in ticket.replies.all|dictsort:"created" %}
+
+                    <div class="message {% if reply.user.is_admin %}admin{% else %}user{% endif %}">
+
+                        <div class="bubble">
+
+                            {% if reply.user.is_admin %}
+                                <span class="author">
+                                Support Team
+                            </span>
+                            {% endif %}
+
+                            <p>{{ reply.text }}</p>
+
+                            {% if reply.file %}
+                                <a href="{{ reply.file.url }}" class="file-attach">
+                                    📎 {{ reply.file.name|cut:"reply_files/" }}
+                                </a>
+                            {% endif %}
+
+                            <span class="time">
+                            {{ reply.get_persian_date_time|slice:":20" }}
+                        </span>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- FOOTER -->
+
+            {% if ticket.status != "بسته شده" %}
+
+                <div class="chat-footer">
+
+                    <form method="post"
+                          action="{% url 'ticket:ticket_reply' ticket.id %}"
+                          enctype="multipart/form-data"
+                          class="reply-form">
+
+                        {% csrf_token %}
+
+                        <div class="input-container">
+
+                            <!-- Attachment -->
+
+                            <label for="{{ form.file.id_for_label }}"
+                                   class="attach-icon">
+
+                                <i class="bi bi-paperclip"></i>
+
+                            </label>
+
+                            <div style="display:none;">
+                                {{ form.file }}
+                            </div>
+
+                            <!-- Text -->
+
+                            {{ form.text }}
+
+                            <!-- Send -->
+
+                            <button type="submit" class="send-btn">
+                                <i class="bi bi-send-fill"></i>
+                            </button>
+
+                        </div>
+
+                        <!-- Selected file -->
+
+                        <div id="selectedFile" class="selected-file">
+
+                            <span id="selectedFileName"></span>
+
+                            <button type="button"
+                                    id="removeFile"
+                                    class="remove-file">
+
+                                <i class="bi bi-x-lg"></i>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <div class="closed-notice">
+                    This ticket is closed 🔒
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+    <script>
+
+        const chatBox = document.getElementById('chatBox');
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const fileInput = document.getElementById("{{ form.file.id_for_label }}");
+        const fileBox = document.getElementById("selectedFile");
+        const fileName = document.getElementById("selectedFileName");
+        const removeBtn = document.getElementById("removeFile");
+
+        fileInput.addEventListener("change", function () {
+
+            if (this.files.length > 0) {
+
+                fileName.innerHTML =
+                    '<i class="bi bi-paperclip"></i> ' +
+                    this.files[0].name;
+
+                fileBox.classList.add("show");
+
+            } else {
+
+                fileBox.classList.remove("show");
+
+            }
+
+        });
+
+        removeBtn.addEventListener("click", function () {
+
+            fileInput.value = "";
+
+            fileBox.classList.remove("show");
+
+            fileName.innerHTML = "";
+
+        });
+
+    </script>
+
+{% endblock %}

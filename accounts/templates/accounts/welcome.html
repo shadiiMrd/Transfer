@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="4;url={% url 'tracking:request' %}">
+    <title>خوش آمدید</title>
+    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/signup.css' %}">
+</head>
+<body>
+<main class="welcome">
+    <svg class="welcome-check" viewBox="0 0 84 84" aria-hidden="true">
+        <circle cx="42" cy="42" r="38" fill="none" stroke="#A3CCA1" stroke-width="4" pathLength="1"/>
+        <path d="M26 43l11 11 21-23" fill="none" stroke="#2F3A4A" stroke-width="5"
+              stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+    </svg>
+    <h1>خوش آمدید، {{ user.first_name }}!</h1>
+    <p>حساب شما ساخته شد. چند لحظه‌ی دیگر به صفحه‌ی ثبت درخواست منتقل می‌شوید.</p>
+    <a class="btn-login welcome-btn" href="{% url 'tracking:request' %}">همین حالا برو</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    اطلاعات سفر
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'tracking/travel.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+    <h2 class="travel-title">اطلاعات سفر</h2>
+
+    <div class="travel-card" dir="rtl">
+        <!-- مسافر -->
+        <div class="travel-row">
+            <span class="travel-label">
+                    <i class="fa-solid fa-user"></i>
+                مسافر
+            </span>
+            <span class="travel-value">
+                {{ travel.user.first_name }} {{ travel.user.last_name }}
+            </span>
+        </div>
+
+        <!-- راننده -->
+        <div class="travel-row">
+            <span class="travel-label">
+                <i class="fa-solid fa-user-tie"></i>
+                راننده
+            </span>
+            <div class="travel-value">
+                {% if travel.driver %}
+                    {{ travel.driver.first_name }} {{ travel.driver.last_name }}
+                {% else %}
+                    <i class="fa-solid fa-user-slash" style="margin-left: 8px; color: #e74c3c;"></i>
+                    هنوز راننده‌ای انتخاب نشده است
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- خودرو -->
+            <div class="travel-row">
+                <span class="travel-label">
+                    <i class="fa-solid fa-car-side"></i>
+                    خودرو
+                </span>
+                <div class="travel-value car-info">
+                    <div class="car-name">
+                        {{ travel.car.name }}
+                        <span class="car-color">{{ travel.car.color }}</span>
+                    </div>
+                    <div class="plate-display">
+                        <span class="plate-num2">{{ travel.car.pelak_1 }}</span>
+                        <span class="plate-letter">{{ travel.car.pelak_2 }}</span>
+                        <span class="plate-num3">{{ travel.car.pelak_3 }}</span>
+                        <span class="plate-city">{{ travel.car.pelak_4 }}</span>
+                        <span class="plate-iran">
+                            <span class="flag"></span>
+                            <span>ایران</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        <!-- وضعیت -->
+        <div class="travel-row">
+            <span class="travel-label">
+                <i class="fa-solid fa-traffic-light"></i>
+                وضعیت
+            </span>
+            <span class="travel-value">
+                {% if request.user == travel.driver %}
+                    <select id="travel-status" class="travel-select">
+                        {% for value, label in travel.TRAVEL_STATUS %}
+                            <option value="{{ value }}" {% if travel.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <i class="fa-solid fa-circle-info" style="margin-left: 8px; color: #16a085;"></i>
+                    <span class="travel-badge">{{ travel.status }}</span>
+                {% endif %}
+            </span>
+        </div>
+
+        <!-- مبدا -->
+        <div class="travel-row">
+            <span class="travel-label">
+                <i class="fa-solid fa-location-dot"></i>
+                مبدا
+            </span>
+            <span class="travel-value address">
+                {{ travel.get_start_address }}
+            </span>
+        </div>
+
+        <!-- مقصد -->
+        <div class="travel-row">
+            <span class="travel-label">
+                <i class="fa-solid fa-flag-checkered"></i>
+                مقصد
+            </span>
+            <span class="travel-value address">
+                {{ travel.get_end_address }}
+            </span>
+        </div>
+
+        <!-- تاریخ/زمان (اختیاری) -->
+        {% if travel.created_at %}
+            <div class="travel-row">
+                <span class="travel-label">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    تاریخ ثبت
+                </span>
+                <span class="travel-value">
+                      {{ travel.created_at|date:"Y/m/d H:i" }}
+                </span>
+            </div>
+        {% endif %}
+
+        <!-- مسافت تخمینی (اختیاری) -->
+        {% if travel.distance %}
+            <div class="travel-row">
+                <span class="travel-label">
+                    <i class="fa-solid fa-road"></i>
+                    مسافت
+                </span>
+                <span class="travel-value">
+                    <i class="fa-solid fa-route" style="margin-left: 8px; color: #d35400;"></i>
+                    {{ travel.distance }} کیلومتر
+                </span>
+            </div>
+        {% endif %}
+
+        <!-- هزینه تخمینی (اختیاری) -->
+        {% if travel.price %}
+            <div class="travel-row">
+                <span class="travel-label">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    هزینه
+                </span>
+                <span class="travel-value">
+                    <i class="fa-solid fa-toman" style="margin-left: 8px; color: #2ecc71;"></i>
+                    {{ travel.price }} تومان
+                </span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- اطلاعات مسیر -->
+    <div id="route-info">در حال دریافت موقعیت راننده...</div>
+
+    <!-- پایان سفر -->
+    <div id="trip-finished" class="trip-finished" style="display:none;">
+        <div class="finish-icon">✅</div>
+        <h3>سفر با موفقیت پایان یافت</h3>
+    </div>
+
+    <!-- دکمه‌ها -->
+    <div id="trip-actions">
+        <a href="{% url 'tracking:driver_request' %}" class="back-btn">
+            <i class="fa-solid fa-arrow-right"></i>
+            بازگشت به لیست سفرها
+        </a>
+    </div>
+
+    <!-- نقشه -->
+    <div id="map" style="height:70vh;width:100%;"></div>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Routing Machine -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css"/>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+    <script>
+        const startLat = Number("{{ travel.start_lat }}");
+        const startLng = Number("{{ travel.start_lng }}");
+        const endLat = Number("{{ travel.end_lat }}");
+        const endLng = Number("{{ travel.end_lng }}");
+        const travelId = "{{ travel.id }}";
+        const isDriver = "{{ request.user.id }}" === "{{ travel.driver.id }}";
+        const currentStatus = "{{ travel.status }}";
+
+        const map = L.map("map").setView([startLat, startLng], 13);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19
+        }).addTo(map);
+
+        L.marker([startLat, startLng]).addTo(map).bindPopup("مبدا");
+        L.marker([endLat, endLng]).addTo(map).bindPopup("مقصد");
+
+        const carIcon = L.divIcon({
+            html: '<i class="fa-solid fa-car-side"></i>',
+            className: "car-marker",
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+        });
+
+        const driverMarker = L.marker([startLat, startLng], {
+            icon: carIcon
+        }).addTo(map);
+
+        L.Routing.control({
+            waypoints: [
+                L.latLng(startLat, startLng),
+                L.latLng(endLat, endLng)
+            ],
+            routeWhileDragging: false,
+            addWaypoints: false,
+            draggableWaypoints: false,
+            show: false
+        }).addTo(map);
+
+        function haversine(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        const socket = new WebSocket(
+            (location.protocol === "https:" ? "wss://" : "ws://") +
+            location.host +
+            "/ws/travel/" +
+            travelId +
+            "/"
+        );
+
+        let watchId = null;
+
+        socket.onopen = function() {
+            console.log("WEBSOCKET CONNECTED");
+            if (!isDriver) {
+                console.log("Passenger mode");
+                return;
+            }
+            console.log("Driver mode");
+            watchId = navigator.geolocation.watchPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    console.log("Sending:", lat, lng);
+                    socket.send(JSON.stringify({ lat: lat, lng: lng }));
+                },
+                function(error) {
+                    console.log("GPS ERROR:", error);
+                    alert("GPS Error: " + error.message);
+                },
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 0,
+                    timeout: 10000
+                }
+            );
+        };
+
+        socket.onmessage = function(e) {
+            console.log("Received:", e.data);
+            const data = JSON.parse(e.data);
+            const lat = Number(data.lat);
+            const lng = Number(data.lng);
+            if (isNaN(lat) || isNaN(lng)) {
+                return;
+            }
+            driverMarker.setLatLng([lat, lng]);
+            map.panTo([lat, lng]);
+            const remainingKm = haversine(lat, lng, endLat, endLng);
+            const etaMin = Math.round((remainingKm / 40) * 60);
+            document.getElementById("route-info").innerHTML = `
+                مسافت: ${remainingKm.toFixed(1)} km
+                <br>
+                زمان: ${etaMin} min
+            `;
+        };
+
+        socket.onerror = function(e) {
+            console.log("WebSocket Error:", e);
+        };
+
+        socket.onclose = function(e) {
+            console.log("WebSocket Closed:", e);
+        };
+
+        function finishTravelUI(message) {
+            document.getElementById("route-info").style.display = "none";
+            const finished = document.getElementById("trip-finished");
+            if (finished) {
+                finished.style.display = "block";
+                const title = finished.querySelector("h3");
+                if (title) {
+                    title.innerText = message;
+                }
+            }
+            document.getElementById("trip-actions").style.display = "block";
+            document.getElementById("map").style.opacity = "0.5";
+        }
+
+        const statusSelect = document.getElementById("travel-status");
+
+        if (statusSelect) {
+            statusSelect.addEventListener("change", function() {
+                fetch("{% url 'tracking:change_travel_status' travel.id %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({ status: this.value })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    console.log("Status Updated:", data);
+                    if (this.value === "رسیدن به مقصد" || this.value === "کنسل") {
+                        if (watchId !== null) {
+                            navigator.geolocation.clearWatch(watchId);
+                        }
+                        socket.close();
+                        if (this.value === "رسیدن به مقصد") {
+                            finishTravelUI("سفر با موفقیت پایان یافت");
+                        } else {
+                            finishTravelUI("سفر لغو شد");
+                        }
+                    }
+                });
+            });
+        }
+
+        if (currentStatus === "رسیدن به مقصد" || currentStatus === "کنسل") {
+            if (currentStatus === "رسیدن به مقصد") {
+                finishTravelUI("سفر با موفقیت پایان یافت");
+            } else {
+                finishTravelUI("سفر لغو شد");
+            }
+        }
+    </script>
+
+{% endblock %}

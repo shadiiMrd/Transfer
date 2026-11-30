@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ثبت‌نام در سامانه درخواست سفر</title>
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/signup.css' %}">
+</head>
+<body>
+<main class="login-page">
+
+    <section class="login-panel">
+        <div class="login-box">
+            <h1>ساخت حساب کاربری</h1>
+            <p class="login-lead">در سه مرحله‌ی کوتاه حساب خود را بسازید.</p>
+
+            <div class="steps-nav" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="step-title" aria-live="polite"></p>
+
+            <form method="post" id="signup-form" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-alert" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <fieldset class="step active" data-title="اطلاعات شخصی">
+                    {% include 'accounts/_field.html' with field=form.first_name %}
+                    {% include 'accounts/_field.html' with field=form.last_name %}
+                    {% include 'accounts/_field.html' with field=form.nationalCode %}
+
+                    <div class="role-block">
+                        <p class="role-label">نوع کاربری</p>
+                        <div class="role-native">{{ form.is_driver }} <label for="{{ form.is_driver.id_for_label }}">{{ form.is_driver.label }}</label></div>
+                        <div class="role-cards" role="radiogroup" aria-label="نوع کاربری">
+                            <button type="button" class="role-card" role="radio" data-driver="0" aria-checked="true">
+                                <strong>درخواست‌دهنده</strong><span>درخواست سفر ثبت می‌کنم</span>
+                            </button>
+                            <button type="button" class="role-card" role="radio" data-driver="1" aria-checked="false">
+                                <strong>راننده</strong><span>سفرهای محول‌شده را انجام می‌دهم</span>
+                            </button>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="step" data-title="تماس و استان">
+                    {% include 'accounts/_field.html' with field=form.phone %}
+                    {% include 'accounts/_field.html' with field=form.ostan %}
+                    {% include 'accounts/_field.html' with field=form.email %}
+                </fieldset>
+
+                <fieldset class="step" data-title="رمز عبور">
+                    {% include 'accounts/_field.html' with field=form.password1 %}
+                    {% include 'accounts/_field.html' with field=form.password2 %}
+                </fieldset>
+
+                <div class="form-nav">
+                    <button type="button" class="btn-back" hidden>قبلی</button>
+                    <button type="button" class="btn-login btn-next" hidden>بعدی</button>
+                    <button type="submit" class="btn-login">ثبت‌نام</button>
+                </div>
+            </form>
+
+            <div class="login-footer">
+                <a href="{% url 'accounts:login' %}">قبلاً ثبت‌نام کرده‌اید؟ وارد شوید</a>
+                <a href="#">بازگشت به صفحه اصلی</a>
+            </div>
+        </div>
+    </section>
+
+    <aside class="route-panel" aria-hidden="true">
+        <div class="route-copy">
+            <h2>سه قدم تا ثبت<br>اولین درخواست سفر</h2>
+            <p>با هر مرحله، مسیر شما یک ایستگاه جلوتر می‌رود.</p>
+        </div>
+
+        <svg class="route-svg" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <mask id="route-reveal">
+                    <path class="route-mask" pathLength="1"
+                          d="M350 210 C290 40 170 40 120 140 C90 195 60 150 50 70"
+                          fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                </mask>
+            </defs>
+            <path d="M350 210 C290 40 170 40 120 140 C90 195 60 150 50 70"
+                  fill="none" stroke="#A3CCA1" stroke-width="3"
+                  stroke-dasharray="2 9" stroke-linecap="round" mask="url(#route-reveal)"/>
+
+            <g class="stop stop-1">
+                <circle cx="350" cy="210" r="9" fill="#A3CCA1"/>
+                <circle cx="350" cy="210" r="16" fill="none" stroke="#A3CCA1" stroke-opacity=".5"/>
+                <text x="350" y="242" text-anchor="middle">اطلاعات شخصی</text>
+            </g>
+            <g class="stop stop-2">
+                <circle cx="231" cy="74" r="9" fill="#fff"/>
+                <circle cx="231" cy="74" r="16" fill="none" stroke="#fff" stroke-opacity=".4"/>
+                <text x="231" y="46" text-anchor="middle">تماس و استان</text>
+            </g>
+            <g class="stop stop-3">
+                <circle cx="50" cy="70" r="9" fill="#A3CCA1"/>
+                <circle cx="50" cy="70" r="16" fill="none" stroke="#A3CCA1" stroke-opacity=".5"/>
+                <text x="50" y="44" text-anchor="middle">رمز عبور</text>
+            </g>
+        </svg>
+    </aside>
+
+</main>
+<script src="{% static 'accounts/js/signup.js' %}"></script>
+</body>
+</html>

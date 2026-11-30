@@ -1,0 +1,369 @@
+/* =====================================================
+   RESET & GLOBAL
+===================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    direction: rtl;
+    background: #f4f6f5;
+    color: #2F3A4A;
+    overflow-x: hidden;
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+.content {
+    padding: 30px 20px;
+}
+
+/* =====================================================
+   TOP BAR
+===================================================== */
+.top-bar {
+    height: 60px;
+    background: #A3CCA1;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 16px;
+    position: relative;
+    z-index: 1001;
+}
+
+.toggle-btn {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #fff;
+    cursor: pointer;
+    padding: 10px;
+    margin: -10px;
+}
+
+.toggle-btn:hover {
+    opacity: 0.8;
+}
+
+.toggle-btn:focus {
+    outline: none;
+}
+
+/* =====================================================
+   OVERLAY
+===================================================== */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s ease;
+    z-index: 9998;
+}
+
+body.menu-open .overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* =====================================================
+   SIDE MENU
+===================================================== */
+.modern-menu {
+    position: fixed;
+    top: 0;
+    right: -340px;
+    width: 340px;
+    max-width: 92%;
+    height: 100%;
+    background: #ffffff;
+    box-shadow: -6px 0 30px rgba(0, 0, 0, 0.18);
+    transition: right 0.4s ease;
+    padding: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+body.menu-open .modern-menu {
+    right: 0;
+}
+
+.close-btn {
+    position: absolute;
+    left: 15px;
+    top: 10px;
+    background: none;
+    border: none;
+    font-size: 34px;
+    cursor: pointer;
+    color: #333;
+}
+
+.close-btn:hover {
+    color: #A3CCA1;
+}
+
+/* =====================================================
+   PROFILE SECTION
+===================================================== */
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 30px;
+}
+
+.profile img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #A3CCA1;
+    object-fit: cover;
+}
+
+.username {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* =====================================================
+   MENU LIST
+===================================================== */
+.menu {
+    list-style: none;
+}
+
+.menu > li {
+    margin-bottom: 10px;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    text-decoration: none;
+    font-size: 15px;
+    color: #333;
+    border-radius: 8px;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.menu a:hover {
+    background: #A3CCA1;
+    color: #fff;
+}
+
+/* SUBMENU */
+.sub-menu {
+    list-style: none;
+    padding-right: 18px;
+    margin-top: 6px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+}
+
+.has-sub.open > .sub-menu {
+    max-height: 500px;
+}
+
+.sub-menu li {
+    margin-bottom: 6px;
+}
+
+.sub-menu a {
+    font-size: 14px;
+    background: #f6f8f7;
+}
+
+/* Arrow */
+.arrow {
+    font-size: 13px;
+    transition: transform 0.3s ease;
+    color: #A3CCA1;
+}
+
+.has-sub.open > a .arrow {
+    transform: rotate(-90deg);
+}
+
+/* =====================================================
+   MAP
+===================================================== */
+#map {
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* =====================================================
+   MAP CONTROL PANEL
+===================================================== */
+.map-control-panel {
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    z-index: 1000;
+    background: #ffffff;
+    padding: 18px;
+    border-radius: 16px;
+    width: 320px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+}
+
+body.menu-open .map-control-panel {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+/* Hide results when menu open */
+body.menu-open .map-control-panel .results-box {
+    display: none !important;
+}
+
+.map-control-panel label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.map-control-panel select,
+.map-control-panel input {
+    width: 100%;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    font-size: 13px;
+    background: #f9fafb;
+    transition: 0.3s;
+}
+
+.map-control-panel select:focus,
+.map-control-panel input:focus {
+    outline: none;
+    border-color: #A3CCA1;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(163, 204, 161, 0.2);
+}
+
+/* Results dropdown */
+.map-control-panel .results-box {
+    max-height: 160px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: none;
+    position: relative;
+    z-index: 1001;
+}
+
+.map-control-panel .result-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.map-control-panel .result-item:hover {
+    background: #f3f6f4;
+}
+
+/* Buttons */
+.map-control-panel button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 8px;
+    background: #2F3A4A;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.map-control-panel button:hover {
+    background: #1F2B38;
+}
+
+.map-control-panel .secondary-btn {
+    background: #6c757d;
+}
+
+.map-control-panel .secondary-btn:hover {
+    background: #5a6268;
+}
+
+/* =====================================================
+   LEAFLET
+===================================================== */
+.leaflet-control-container {
+    z-index: 900;
+    position: relative;
+}
+
+body.menu-open .leaflet-control-container {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+@media (max-width: 768px) {
+
+    .modern-menu {
+        width: 100%;
+        right: -100%;
+    }
+
+    body.menu-open .modern-menu {
+        right: 0;
+    }
+
+    .map-control-panel {
+        width: 92%;
+        right: 4%;
+        top: 75px;
+    }
+
+    .profile img {
+        width: 50px;
+        height: 50px;
+    }
+
+    .toggle-btn {
+        font-size: 24px;
+    }
+}
+
+/* =====================================================
+   UTILITIES
+===================================================== */
+.hidden {
+    display: none !important;
+}
+
+.visible {
+    display: block !important;
+}

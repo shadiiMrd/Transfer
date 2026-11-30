@@ -1,0 +1,177 @@
+/* =====================================================
+   TICKET SYSTEM STYLES (MATCHING MAP THEME)
+===================================================== */
+
+/* Main container style */
+.ticket-container {
+    max-width: 650px;
+    margin: 20px auto;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    position: relative;
+    z-index: 1000;
+    animation: ticketFadeIn 0.4s ease-out;
+}
+
+@keyframes ticketFadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header section with theme green */
+.ticket-header {
+    background: #A3CCA1;
+    color: #ffffff;
+    padding: 20px;
+    text-align: center;
+}
+
+.ticket-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* Form structure */
+.modern-form {
+    padding: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2F3A4A;
+    margin-bottom: 8px;
+}
+
+/* Input fields matching the map panel style */
+.modern-form input[type="text"],
+.modern-form input[type="email"],
+.modern-form textarea,
+.modern-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    font-size: 13px;
+    background: #f9fafb;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.modern-form input:focus,
+.modern-form textarea:focus {
+    outline: none;
+    border-color: #A3CCA1;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(163, 204, 161, 0.2);
+}
+
+/* File upload area styling */
+.file-input {
+    display: none;
+}
+
+.file-input-label {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border: 2px dashed #e0e0e0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    background: #fdfdfd;
+}
+
+/* Hide the button when a file is picked */
+.file-input-label.file-selected .file-button {
+    display: none;
+}
+
+.file-button {
+    background: #2F3A4A; /* Theme navy blue */
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-left: 12px;
+    transition: background 0.3s;
+}
+
+.file-name {
+    font-size: 13px;
+    color: #777;
+}
+
+/* General button styling */
+.pages-btn {
+    width: 100%;
+    background: #2F3A4A; /* Matching map buttons */
+    color: #ffffff;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.pages-btn:hover {
+    background: #1F2B38;
+    box-shadow: 0 4px 12px rgba(31, 43, 56, 0.2);
+}
+
+/* Red button for removal */
+.remove-btn {
+    background: #dc3545;
+    margin-top: 10px;
+    padding: 8px;
+    font-size: 13px;
+    display: none;
+}
+
+.remove-btn:hover {
+    background: #c82333;
+}
+
+/* Messages styling */
+.help-text {
+    font-size: 12px;
+    color: #888;
+    margin-top: 6px;
+    display: block;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 8px;
+    padding: 8px;
+    background: #fff5f5;
+    border-radius: 8px;
+    border-right: 4px solid #dc3545;
+}
+
+/* Interaction with side menu */
+body.menu-open .ticket-container {
+    opacity: 0.2;
+    pointer-events: none;
+    filter: blur(2px);
+}
+
+/* Responsive adjustment */
+@media (max-width: 768px) {
+    .ticket-container {
+        width: 92%;
+        margin: 15px auto;
+    }
+}

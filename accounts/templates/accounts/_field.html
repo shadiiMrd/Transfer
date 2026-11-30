@@ -1,0 +1,22 @@
+<div class="field{% if field.errors %} has-error{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+    {% if field.field.widget.input_type == 'password' %}
+        <div class="password-wrap">
+            {{ field }}
+            <button type="button" class="toggle-pass" aria-label="نمایش یا پنهان کردن رمز عبور">نمایش</button>
+        </div>
+    {% else %}
+        {{ field }}
+    {% endif %}
+
+    {% if field.name == 'password1' %}
+        <div class="strength" data-score="0" aria-live="polite"><span></span><span></span><span></span><span></span><em></em></div>
+    {% endif %}
+
+    <p class="live-error" aria-live="polite">{% for e in field.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+
+    {% if field.help_text %}
+        <details class="field-help"><summary>قوانین رمز عبور</summary>{{ field.help_text|safe }}</details>
+    {% endif %}
+</div>

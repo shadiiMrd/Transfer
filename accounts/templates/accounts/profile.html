@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+پروفایل
+{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'accounts/profile.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="content">
+
+    <div class="profile-card">
+
+        <!-- Header with Image -->
+        <div class="profile-header">
+
+            <div class="profile-avatar">
+                {% if user.profile_img %}
+                    <img src="{{ user.profile_img.url }}" alt="profile">
+                {% else %}
+                    <img src="{% static 'accounts/default-avatar.png' %}" alt="profile">
+                {% endif %}
+            </div>
+
+            <div class="profile-title">
+                <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+                <span class="user-phone">{{ user.phone }}</span>
+            </div>
+
+        </div>
+
+        <!-- Body -->
+        <div class="profile-body">
+
+            <div class="profile-item">
+                <span class="label">نام:</span>
+                <span class="value">{{ user.first_name }}</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="label">نام خانوادگی:</span>
+                <span class="value">{{ user.last_name }}</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="label">شماره تماس:</span>
+                <span class="value">{{ user.phone }}</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="label">ایمیل:</span>
+                <span class="value">{{ user.email|default:"ثبت نشده" }}</span>
+            </div>
+
+            <div class="profile-item">
+                <span class="label">کد ملی:</span>
+                <span class="value">{{ user.nationalCode|default:"ثبت نشده" }}</span>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="profile-footer">
+            <a class="edit-profile-btn" href="{% url 'accounts:editProfile' %}">ویرایش اطلاعات</a>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+
+

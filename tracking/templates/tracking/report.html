@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    گزارش سفرها
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'tracking/report.css' %}">
+{% endblock %}
+
+{% block body %}
+    <div class="report-container">
+
+        <div class="search-card">
+
+            <div class="search-header">
+                <h3>🔍 جستجوی سفرها</h3>
+            </div>
+
+            <form class="search-form" method="get">
+
+                <div class="form-group">
+                    {{ travel_filter.form.search }}
+                </div>
+
+                <div class="form-group">
+                    {{ travel_filter.form.start_date }}
+                </div>
+
+                <div class="form-group">
+                    {{ travel_filter.form.end_date }}
+                </div>
+
+                <button type="submit" class="pages-btn">
+                    جستجو
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="report-card">
+
+            <div class="report-header">
+                <h3>📋 گزارش سفرها</h3>
+
+                <div class="trip-count">
+                    تعداد سفرها : {{ travel_count }}
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>شماره درخواست</th>
+                        <th>مسافر</th>
+                        <th>راننده</th>
+                        <th>مبدا</th>
+                        <th>مقصد</th>
+                        <th>ثبت</th>
+                        <th>شروع</th>
+                        <th>پایان</th>
+                        <th>وضعیت</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for travel in page_obj %}
+
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>{{ travel.id }}</td>
+
+                            <td>
+                                {{ travel.user.get_full_name|default:travel.user.first_name }}
+                            </td>
+
+                            <td>
+                                {% if travel.driver %}
+                                    {{ travel.driver.get_full_name|default:travel.driver.first_name }}
+                                {% else %}
+                                    ---
+                                {% endif %}
+                            </td>
+
+                            <td class="address" title="{{ travel.get_start_address }}">
+                                {{ travel.get_start_address }}
+                            </td>
+
+                            <td class="address" title="{{ travel.get_end_address }}">
+                                {{ travel.get_end_address }}
+                            </td>
+
+                            <td>{{ travel.get_persian_created_at_time }}</td>
+
+                            <td>
+                                {% if travel.start_time %}
+                                    {{ travel.get_persian_start_date_time }}
+                                {% else %}
+                                    ---
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if travel.end_time %}
+                                    {{ travel.get_persian_end_date_time }}
+                                {% else %}
+                                    ---
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if travel.status == 'در انتضار تایید' %}
+                                    <span class="status waiting">{{ travel.status }}</span>
+
+                                {% elif travel.status == 'تایید شد' %}
+                                    <span class="status accepted">{{ travel.status }}</span>
+
+                                {% elif travel.status == 'در حال حرکت' %}
+                                    <span class="status moving">{{ travel.status }}</span>
+
+                                {% elif travel.status == 'رسیدن به مقصد' %}
+                                    <span class="status finished">{{ travel.status }}</span>
+
+                                {% else %}
+                                    <span class="status cancel">{{ travel.status }}</span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="10">
+                                <div class="empty-box">
+                                    هیچ سفری ثبت نشده است.
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <div class="pagination-wrapper">
+
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" class="page-btn">« اول</a>
+                        <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">
+                            قبلی
+                        </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if num == page_obj.number %}
+                            <span class="page-btn active">
+                                {{ num }}
+                            </span>
+
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <a href="?page={{ num }}" class="page-btn">
+                                {{ num }}
+                            </a>
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="page-btn">
+                            بعدی
+                        </a>
+
+                        <a href="?page={{ page_obj.paginator.num_pages }}" class="page-btn">
+                            آخر »
+                        </a>
+                    {% endif %}
+
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+{% endblock %}
+
+
+{% block extra_js %}
+    <script>
+        $(function () {
+
+            $("input[name='start_date'], input[name='end_date']").persianDatepicker({
+                format: 'YYYY/MM/DD',
+                autoClose: true,
+                initialValue: false
+            });
+
+        });
+    </script>
+{% endblock %}

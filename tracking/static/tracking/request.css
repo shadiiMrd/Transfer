@@ -1,0 +1,71 @@
+/* Map container */
+#map {
+    width: 100%;
+    height: 500px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+}
+
+/* Control panel */
+.map-control-panel {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    max-width: 400px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    font-family: Arial, sans-serif;
+}
+
+.map-control-panel label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.map-control-panel select,
+.map-control-panel input {
+    width: 100%;
+    padding: 6px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.map-control-panel button {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.secondary-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.results-box {
+    display: none;
+    border: 1px solid #ccc;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 5px;
+    border-radius: 4px;
+    background: white;
+    z-index: 1000;
+    position: absolute;
+}
+
+.result-item {
+    padding: 6px;
+    cursor: pointer;
+}
+
+.result-item:hover {
+    background-color: #f0f0f0;
+}

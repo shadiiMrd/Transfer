@@ -1,0 +1,17 @@
+navigator.geolocation.watchPosition(
+    function(pos) {
+        alert(
+            "Lat: " + pos.coords.latitude +
+            "\nLng: " + pos.coords.longitude
+        );
+    },
+    function(err) {
+        alert(
+            "GPS ERROR\nCode: " + err.code +
+            "\n" + err.message
+        );
+    },
+    {
+        enableHighAccuracy: true
+    }
+);

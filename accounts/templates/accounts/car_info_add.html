@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}افزودن خودرو{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'accounts/car_info_add.css' %}">
+{% endblock %}
+
+{% block body %}
+
+<div class="form-container">
+
+    <div class="form-header">
+        <div class="car-icon">🚙</div>
+        <h2>ثبت اطلاعات خودرو</h2>
+        <p>لطفاً اطلاعات خودروی خود را وارد کنید.</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% if field.errors %}
+                    <div class="field-error">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                ➕ ثبت خودرو
+            </button>
+
+            <a href="{% url 'accounts:car_info' %}" class="btn-cancel">
+                انصراف
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

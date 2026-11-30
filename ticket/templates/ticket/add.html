@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    ثبت تیکت
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'ticket/add.css' %}">
+{% endblock %}
+{% block body %}
+    <div class="content">
+        {% include 'messages.html' %}
+        <div class="ticket-container">
+            <!-- Form Header -->
+            <div class="ticket-header">
+                <h3>ثبت تیکت جدید</h3>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="modern-form">
+                {% csrf_token %}
+
+                <!-- Dynamic Django Fields -->
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="help-text">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="error-message">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <!-- Custom File Upload Section -->
+                <div class="form-group">
+                    <label for="ticket_file">فایل پیوست <span style="color: #6c757d; font-size: 13px;">(اختیاری)</span></label>
+                    <div class="file-input-container">
+                        <input type="file" name="ticket_file" id="ticket_file" class="file-input">
+                        <label for="ticket_file" class="file-input-label" id="fileLabel">
+                            <span class="file-button" id="fileButton">انتخاب فایل</span>
+                            <span class="file-name" id="fileName">هیچ فایلی انتخاب نشده است</span>
+                        </label>
+                        <button type="button" id="removeFile" class="pages-btn remove-btn">
+                            حذف فایل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" class="pages-btn">
+                        ثبت تیکت
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("ticket_file");
+        const fileNameSpan = document.getElementById("fileName");
+        const removeBtn = document.getElementById("removeFile");
+        const fileLabel = document.getElementById("fileLabel");
+
+        fileInput.addEventListener("change", function () {
+            if (this.files.length > 0) {
+                // Update file name and hide the "Choose" button
+                fileNameSpan.textContent = this.files[0].name;
+                removeBtn.style.display = "inline-block";
+                fileLabel.style.borderColor = "#A3CCA1";
+                fileLabel.classList.add("file-selected");
+            } else {
+                resetFileField();
+            }
+        });
+
+        removeBtn.addEventListener("click", function () {
+            fileInput.value = "";
+            resetFileField();
+        });
+
+        function resetFileField() {
+            fileNameSpan.textContent = "هیچ فایلی انتخاب نشده است";
+            removeBtn.style.display = "none";
+            fileLabel.style.borderColor = "#e1e5e9";
+            fileLabel.classList.remove("file-selected");
+        }
+    </script>
+{% endblock %}

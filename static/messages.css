@@ -1,0 +1,87 @@
+.messages-container {
+    width: 100%;
+    margin: 15px 0;
+}
+
+.custom-alert {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    padding: 14px 18px 14px 50px; /* Space for close button on the left */
+    margin-bottom: 10px;
+
+    border-radius: 8px;
+    border-right: 5px solid;
+
+    font-size: 15px;
+
+    transition: all .3s ease;
+}
+
+/* Success */
+.custom-alert.success {
+    background: #d4edda;
+    color: #155724;
+    border-color: #28a745;
+}
+
+/* Error */
+.custom-alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border-color: #dc3545;
+}
+
+/* Warning */
+.custom-alert.warning {
+    background: #fff3cd;
+    color: #856404;
+    border-color: #ffc107;
+}
+
+/* Info */
+.custom-alert.info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-color: #17a2b8;
+}
+
+.message-text {
+    flex: 1;
+    text-align: right;
+    direction: rtl;
+}
+
+.message-close-btn {
+    position: absolute;
+    top: 50%;
+    left: 12px; /* Left side for Persian */
+    transform: translateY(-50%);
+
+    background: transparent;
+    border: none;
+    color: inherit;
+
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1;
+
+    cursor: pointer;
+
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    transition: background .2s ease;
+}
+
+.message-close-btn:hover {
+    background: rgba(0, 0, 0, 0.08);
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'base.css' %}">
+
+    <!-- Jalali Datepicker CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-date/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker/dist/js/persian-datepicker.min.js"></script>
+    {% block css %}{% endblock %}
+</head>
+<body>
+
+<header class="top-bar">
+    <button class="toggle-btn" onclick="toggleMenu()">☰</button>
+    <span>وب‌سایت من</span>
+</header>
+
+<div class="overlay" onclick="toggleMenu()"></div>
+
+<nav class="modern-menu">
+    <!-- Close button -->
+    <button class="close-btn" onclick="toggleMenu()">×</button>
+
+    <!-- User profile -->
+    <div class="profile">
+        {% if request.user.profile_img %}
+            <img src={{ request.user.profile_img.url }} alt="User">
+        {% endif %}
+        <span class="username">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+    </div>
+
+    <ul class="menu">
+        <li class="has-sub">
+            <a href="#">
+                حساب کاربری
+                <span class="arrow">◀</span>
+            </a>
+            <ul class="sub-menu">
+                <li><a href="{% url 'accounts:profile' %}">پروفایل</a></li>
+                {% if request.user.is_admin or request.user.is_driver %}
+                    <li><a href="{% url 'accounts:car_info' %}">اطلاعات ماشین</a></li>
+                {% endif %}
+                <li><a href="#">گزارش‌ها</a></li>
+            </ul>
+        </li>
+
+        <li class="has-sub">
+            <a href="#">
+                درخواست ها
+                <span class="arrow">◀</span>
+            </a>
+            <ul class="sub-menu">
+                <li><a href="{% url 'tracking:request' %}">ثبت درخواست جدید</a></li>
+                {% if request.user.is_admin or request.user.is_driver %}
+                    <li><a href="{% url 'tracking:driver_request' %}">لیست درخواست ها</a></li>
+                {% else %}
+                    <li><a href="{% url 'tracking:driver_request' %}">درخواست های من</a></li>
+                {% endif %}
+                <li><a href="{% url 'tracking:report' %}">گزارش درخواست ها</a></li>
+            </ul>
+        </li>
+        <li class="has-sub">
+            <a href="#">
+                پشتیبانی
+                <span class="arrow">◀</span>
+            </a>
+            <ul class="sub-menu">
+                <li><a href="{% url 'ticket:ticket_add' %}">ثبت تیکت پشتیبانی</a></li>
+                <li><a href="{% url 'ticket:ticket_list' %}">لیست تیکت ها</a></li>
+            </ul>
+        </li>
+        <li class="has-sub">
+            <a href="#">
+                تنظیمات
+                <span class="arrow">◀</span>
+            </a>
+            <ul class="sub-menu">
+                <li><a href="#">حساب کاربری</a></li>
+                <li><a href="#">امنیت</a></li>
+            </ul>
+        </li>
+
+        <li>
+            <a href="{% url 'accounts:logout' %}">خروج</a>
+        </li>
+    </ul>
+</nav>
+
+<div class="content">
+    {% block body %}{% endblock %}
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        function toggleMenu() {
+            document.body.classList.toggle("menu-open");
+        }
+
+        window.toggleMenu = toggleMenu;
+
+        // Submenu toggle
+        document.querySelectorAll(".has-sub > a").forEach(function (item) {
+            item.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                const parent = this.parentElement;
+
+                // اگر میخوای فقط یکی باز بمونه این بخش رو نگه دار
+                document.querySelectorAll(".has-sub").forEach(function (el) {
+                    if (el !== parent) {
+                        el.classList.remove("open");
+                    }
+                });
+
+                parent.classList.toggle("open");
+            });
+        });
+
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+/* =====================================================
+   GLOBAL
+===================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: #f4f6f5;
+    color: #2F3A4A;
+    direction: rtl;
+}
+
+.content {
+    padding: 40px 20px;
+}
+
+/* =====================================================
+   PROFILE CARD
+===================================================== */
+
+.profile-card {
+    max-width: 750px;
+    margin: auto;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: 0.3s ease;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.profile-header {
+    background: linear-gradient(135deg, #A3CCA1, #8EBF8C);
+    padding: 35px 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: #ffffff;
+}
+
+/* Avatar */
+
+.profile-avatar {
+    position: relative;
+}
+
+.profile-avatar img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #ffffff;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    transition: 0.3s ease;
+}
+
+.profile-avatar img:hover {
+    transform: scale(1.05);
+}
+
+/* Name and Phone */
+
+.profile-title h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.user-phone {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* =====================================================
+   BODY
+===================================================== */
+
+.profile-body {
+    padding: 30px 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.profile-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #f8faf9;
+    border-radius: 12px;
+    border: 1px solid #eef1f0;
+    transition: all 0.3s ease;
+}
+
+.profile-item:hover {
+    background: #f1f6f3;
+    border-color: #A3CCA1;
+    transform: translateY(-2px);
+}
+
+/* Labels and Values */
+
+.label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.value {
+    font-size: 14px;
+    color: #555;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.profile-footer {
+    padding: 25px;
+    border-top: 1px solid #eee;
+    text-align: left;
+}
+
+/* Edit Profile Button */
+
+.edit-profile-btn {
+    background: linear-gradient(135deg, #2F3A4A, #1F2B38);
+    color: #ffffff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 18px rgba(47, 58, 74, 0.2);
+    text-decoration: none;
+}
+
+.edit-profile-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(47, 58, 74, 0.3);
+    text-decoration: none;
+    font: bold;
+}
+
+.edit-profile-btn:active {
+    transform: scale(0.97);
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-body {
+        gap: 12px;
+    }
+
+    .profile-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .profile-footer {
+        text-align: center;
+    }
+}

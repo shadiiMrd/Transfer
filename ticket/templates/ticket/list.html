@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    تیکت ها
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'ticket/list.css' %}">
+{% endblock %}
+
+{% block body %}
+    {% include 'messages.html' %}
+    <div class="search-card">
+
+        <div class="search-header">
+            <h3>🔍 جستجوی تیکت‌ها</h3>
+        </div>
+
+        <form class="search-form" method="get">
+
+            <div class="form-group">
+                {{ tickets_filter.form.search }}
+            </div>
+
+            <div class="form-group">
+                {{ tickets_filter.form.start_date }}
+            </div>
+
+            <div class="form-group">
+                {{ tickets_filter.form.end_date }}
+            </div>
+
+            <button type="submit" class="pages-btn">
+                جستجو
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="content">
+
+        <div class="table-container">
+
+            <div class="table-header">
+
+                <h2 class="page-title">
+                    🎫 لیست تیکت‌ها
+                </h2>
+
+                <div class="ticket-count">
+                    تعداد کل:
+                    {{ page_obj.paginator.count }}
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="modern-table">
+
+                    <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>کاربر</th>
+                        <th>موضوع</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ و ساعت ایجاد</th>
+                        <th>عملیات</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for ticket in page_obj %}
+
+                        <tr class="ticket-row">
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                {{ ticket.user.first_name }}
+                                {{ ticket.user.last_name }}
+                            </td>
+
+                            <td>
+                                {{ ticket.subject|truncatechars:40 }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-{{ ticket.status|lower }}">
+                                    {{ ticket.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ ticket.get_persian_date_time }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'ticket:ticket_detail' ticket.id %}"
+                                   class="action-btn">
+                                    مشاهده
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" class="empty-message">
+
+                                <div class="empty-state">
+                                    <p>
+                                        هیچ تیکتی یافت نشد
+                                    </p>
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if page_obj.has_other_pages %}
+
+                <div class="pagination-wrapper">
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="?page=1{% if query_params %}&{{ query_params }}{% endif %}"
+                           class="page-btn">
+                            « اول
+                        </a>
+
+                        <a href="?page={{ page_obj.previous_page_number }}{% if query_params %}&{{ query_params }}{% endif %}"
+                           class="page-btn">
+                            قبلی
+                        </a>
+
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if page_obj.number == num %}
+
+                            <span class="page-btn active">
+                                {{ num }}
+                            </span>
+
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+
+                            <a href="?page={{ num }}{% if query_params %}&{{ query_params }}{% endif %}"
+                               class="page-btn">
+                                {{ num }}
+                            </a>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+
+                        <a href="?page={{ page_obj.next_page_number }}{% if query_params %}&{{ query_params }}{% endif %}"
+                           class="page-btn">
+                            بعدی
+                        </a>
+
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if query_params %}&{{ query_params }}{% endif %}"
+                           class="page-btn">
+                            آخر »
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div> <!-- /.table-container -->
+
+    </div> <!-- /.content -->
+
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        $(function () {
+
+            $("input[name='start_date'], input[name='end_date']").persianDatepicker({
+                format: 'YYYY/MM/DD',
+                autoClose: true,
+                initialValue: false
+            });
+
+        });
+    </script>
+{% endblock %}

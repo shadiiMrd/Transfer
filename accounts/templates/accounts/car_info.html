@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}اطلاعات ماشین{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'accounts/car_info.css' %}">
+{% endblock %}
+
+{% block body %}
+    <div class="content">
+        <div class="car-info-container">
+
+            <!-- Car Profile Card -->
+            <div class="car-profile">
+                <!-- Car Icon -->
+                <div class="car-avatar">
+                    🚗
+                </div>
+                {% if car %}
+                    <!-- Car Name -->
+                    <div class="car-name">
+                        {{ car.name|default:"نامشخص" }}
+                    </div>
+
+                    <!-- Car Details -->
+                    <div class="car-details">
+                        <div class="detail-row">
+                            <div class="detail-label">نام ماشین</div>
+                            <div class="detail-value">{{ car.name|default:"نامشخص" }}</div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-label">رنگ</div>
+                            <div class="detail-value">
+                                {{ car.color|default:"نامشخص" }}
+                                {% if car.color %}
+                                    <span class="color-dot" style="background: {{ car.color }};"></span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-label">پلاک</div>
+                            <div class="detail-value plate-display">
+                                {{ car.pelak_1|default:"??" }}
+                                <span class="plate-separator">-</span>
+                                {{ car.pelak_2|default:"??" }}
+                                <span class="plate-separator">-</span>
+                                {{ car.pelak_3|default:"??" }}
+                                <span class="plate-separator">-</span>
+                                <span class="plate-iran">ایران</span>
+                                <span class="plate-separator">-</span>
+                                {{ car.pelak_4|default:"??" }}
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-label">وضعیت</div>
+                            <div class="detail-value">
+                        <span class="status-badge {% if car.is_active %}active{% else %}inactive{% endif %}">
+                            {% if car.is_active %}✅ فعال{% else %}❌ غیرفعال{% endif %}
+                        </span>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Edit Button -->
+                    <div class="edit-section">
+                        <a href="{% url 'accounts:car_info_edit' car.id %}" class="btn-edit">
+                            ✏️ ویرایش اطلاعات
+                        </a>
+                    </div>
+                    </div>
+                {% else %}
+                    <h6>اطلاعاتی ثبت نشده</h6>
+                    <div class="edit-section">
+                        <a href="{% url 'accounts:add_car_info' %}" class="btn-edit">
+                            ✏️ افزودن اطلاعات
+                        </a>
+                    </div>
+                {% endif %}
+
+        </div>
+    </div>
+{% endblock %}
