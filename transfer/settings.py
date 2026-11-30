@@ -99,6 +99,9 @@ AXES_LOCKOUT_TEMPLATE = 'accounts/lockout.html'
 
 CAPTCHA_CHALLENGE_FUNCT = 'captcha.helpers.math_challenge'
 
+SESSION_COOKIE_AGE = 60 * 60 * 2  # بعد از ۲ ساعت بی‌فعالیتی، نشست منقضی می‌شود
+SESSION_SAVE_EVERY_REQUEST = True  # هر درخواست، مهلت را تمدید می‌کند (انقضای لغزان)
+SESSION_COOKIE_HTTPONLY = True  # پیش‌فرض است؛ جاوااسکریپت نمی‌تواند کوکی را بخواند
 
 LANGUAGE_CODE = 'fa'  # پیام‌های خطای رمز عبور فارسی می‌شوند
 LOGIN_URL = 'accounts:login'

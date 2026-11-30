@@ -8,23 +8,23 @@ from django.contrib.auth import views as auth_views
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.utils.decorators import method_decorator
-from django.views.generic import CreateView , TemplateView
+from django.views.generic import CreateView, TemplateView
 from django.db.models import Sum
 from accounts.forms import *
 from tracking.models import *
 
+CAPTCHA_AFTER = 2  # بعد از این تعداد تلاش ناموفق برای یک شماره، کپچا لازم می‌شود
 
-CAPTCHA_AFTER = 2   # بعد از این تعداد تلاش ناموفق برای یک شماره، کپچا لازم می‌شود
 
 class WelcomeView(LoginRequiredMixin, TemplateView):
     template_name = 'accounts/welcome.html'
+
 
 def recent_failures(phone):
     if not phone:
         return 0
     total = AccessAttempt.objects.filter(username=phone).aggregate(n=Sum('failures_since_start'))['n']
     return total or 0
-
 
 
 @method_decorator(login_not_required, name='dispatch')
@@ -45,11 +45,12 @@ class SignUpView(CreateView):
         messages.success(self.request, 'ثبت‌نام انجام شد. خوش آمدید!')
         return response
 
+
+@method_decorator(login_not_required, name='dispatch')
 class LoginView(auth_views.LoginView):
     template_name = 'accounts/login.html'
     authentication_form = LoginForm
     redirect_authenticated_user = True
-
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -58,25 +59,17 @@ class LoginView(auth_views.LoginView):
         return kwargs
 
 
-def logIn(request):
-    if request.method == "POST":
-        form = LoginForm(request.POST)
-        if form.is_valid():
-            data = form.cleaned_data
-            user = authenticate(request, phone=data['phone'], password=data['password'])
-            if user:
-                request.session.set_expiry(10000 if data['remember_me'] else 0)
-                login(request, user)
-                return redirect('tracking:request')
-    else:
-        form = LoginForm()
-    return render(request, 'accounts/login.html',
-                  {'form': form})
+@method_decorator(login_not_required, name='dispatch')
+class LogoutView(auth_views.LogoutView):
+    next_page = reverse_lazy('accounts:login')
+    http_method_names = ['post', 'options']
 
-
-def logOut(request):
-    logout(request)
-    return redirect('accounts:login')
+    def post(self, request, *args, **kwargs):
+        was_log_in = request.user.is_authenticated
+        response = super().post(request, *args, **kwargs)
+        if was_log_in:
+            messages.info(request, 'با موفقیت از حساب خود خارج شدید.')
+        return response
 
 
 def profile(request):

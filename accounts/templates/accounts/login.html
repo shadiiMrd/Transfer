@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ورود به سامانه درخواست سفر</title>
-    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
 </head>
 <body>
 <main class="login-page">
@@ -15,6 +15,12 @@
         <div class="login-box">
             <h1>ورود به سامانه درخواست سفر</h1>
             <p class="login-lead">برای ثبت و پیگیری درخواست‌های سفر وارد شوید.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ message.tags }}" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
 
             <form method="post" novalidate>
                 {% csrf_token %}
