@@ -1,4 +1,19 @@
 /* =====================================================
+   VARIABLES
+===================================================== */
+
+:root {
+    --navy: #2F3A4A;
+    --navy-dark: #1F2B38;
+    --green: #A3CCA1;
+    --green-dark: #8EBF8C;
+    --green-soft: #eef6ee;
+    --bg: #f4f6f5;
+    --border: #e8edeb;
+    --muted: #7b8794;
+}
+
+/* =====================================================
    GLOBAL
 ===================================================== */
 
@@ -8,114 +23,183 @@
 
 body {
     margin: 0;
-    font-family: "Segoe UI", Tahoma, sans-serif;
-    background: #f4f6f5;
-    color: #2F3A4A;
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
     direction: rtl;
 }
 
 .content {
-    padding: 40px 20px;
+    padding: 20px 10px;
 }
 
 /* =====================================================
-   PROFILE CARD
+   CARD
 ===================================================== */
 
 .profile-card {
-    max-width: 750px;
+    max-width: 720px;
     margin: auto;
-    background: #ffffff;
-    border-radius: 18px;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(47, 58, 74, 0.10);
     overflow: hidden;
-    transition: 0.3s ease;
 }
 
 /* =====================================================
-   HEADER
+   COVER + AVATAR
 ===================================================== */
 
-.profile-header {
-    background: linear-gradient(135deg, #A3CCA1, #8EBF8C);
-    padding: 35px 25px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    color: #ffffff;
+.profile-cover {
+    position: relative;
+    height: 100px;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(163, 204, 161, 0.35) 0, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(163, 204, 161, 0.22) 0, transparent 40%),
+        linear-gradient(135deg, var(--navy), #44566c);
 }
-
-/* Avatar */
 
 .profile-avatar {
-    position: relative;
+    position: absolute;
+    bottom: -60px;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
+
 .profile-avatar img {
-    width: 110px;
-    height: 110px;
+    display: block;
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
     object-fit: cover;
-    border: 4px solid #ffffff;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    transition: 0.3s ease;
+    background: #fff;
+    border: 5px solid #fff;
+    box-shadow: 0 10px 28px rgba(47, 58, 74, 0.25);
+    transition: transform 0.3s ease;
 }
 
 .profile-avatar img:hover {
     transform: scale(1.05);
 }
 
-/* Name and Phone */
+.profile-avatar {
+    position: absolute;
+    bottom: -60px;
+    left: 50%;
+    transform: translateX(-50%);
 
-.profile-title h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-}
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #fff;
 
-.user-phone {
-    font-size: 14px;
-    opacity: 0.9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 }
 
 /* =====================================================
-   BODY
+   NAME + PHONE
+===================================================== */
+
+.profile-title {
+    text-align: center;
+    padding: 76px 24px 8px;
+}
+
+.profile-title h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.user-phone {
+    display: inline-block;
+    padding: 5px 16px;
+    font-size: 13px;
+    color: var(--navy);
+    background: var(--green-soft);
+    border: 1px solid var(--green);
+    border-radius: 999px;
+}
+
+/* =====================================================
+   INFO GRID
 ===================================================== */
 
 .profile-body {
-    padding: 30px 25px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    padding: 24px 28px 8px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
 }
 
 .profile-item {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 14px 18px;
-    background: #f8faf9;
-    border-radius: 12px;
-    border: 1px solid #eef1f0;
-    transition: all 0.3s ease;
+    gap: 14px;
+    padding: 14px 16px;
+    background: #fafcfb;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: all 0.25s ease;
 }
 
 .profile-item:hover {
-    background: #f1f6f3;
-    border-color: #A3CCA1;
+    background: var(--green-soft);
+    border-color: var(--green);
     transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(47, 58, 74, 0.08);
 }
 
-/* Labels and Values */
+.profile-item-wide {
+    grid-column: 1 / -1;
+}
+
+/* Icon */
+
+.item-icon {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: var(--green);
+    border-radius: 12px;
+}
+
+.item-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: var(--navy);
+}
+
+/* Text */
+
+.item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
 
 .label {
-    font-weight: 600;
-    font-size: 14px;
+    font-size: 12px;
+    color: var(--muted);
 }
 
 .value {
-    font-size: 14px;
-    color: #555;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* شماره و ایمیل و کد ملی چپ‌به‌راست، ولی چسبیده به سمت راست */
+.value.ltr {
+    direction: ltr;
+    text-align: right;
 }
 
 /* =====================================================
@@ -123,32 +207,34 @@ body {
 ===================================================== */
 
 .profile-footer {
-    padding: 25px;
-    border-top: 1px solid #eee;
-    text-align: left;
+    padding: 22px 28px 28px;
+    text-align: center;
 }
 
-/* Edit Profile Button */
-
 .edit-profile-btn {
-    background: linear-gradient(135deg, #2F3A4A, #1F2B38);
-    color: #ffffff;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 34px;
+    color: #fff;
     font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 6px 18px rgba(47, 58, 74, 0.2);
+    font-weight: 600;
     text-decoration: none;
+    background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(47, 58, 74, 0.25);
+    transition: all 0.25s ease;
+}
+
+.edit-profile-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--green);
 }
 
 .edit-profile-btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(47, 58, 74, 0.3);
-    text-decoration: none;
-    font: bold;
+    box-shadow: 0 14px 30px rgba(47, 58, 74, 0.35);
 }
 
 .edit-profile-btn:active {
@@ -159,24 +245,69 @@ body {
    RESPONSIVE
 ===================================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 600px) {
 
-    .profile-header {
-        flex-direction: column;
-        text-align: center;
+    .content {
+        padding: 20px 12px;
+    }
+
+    .profile-cover {
+        height: 120px;
+    }
+
+    .profile-avatar img {
+        width: 104px;
+        height: 104px;
+    }
+
+    .profile-title {
+        padding-top: 66px;
     }
 
     .profile-body {
-        gap: 12px;
-    }
-
-    .profile-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
+        grid-template-columns: 1fr;
+        padding: 20px 16px 4px;
     }
 
     .profile-footer {
-        text-align: center;
+        padding: 18px 16px 24px;
     }
+
+    .edit-profile-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Change Password Button */
+
+.change-password-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 30px;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    background: #fff;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+.change-password-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--navy);
+}
+
+.change-password-btn:hover {
+    background: var(--green-soft);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(163, 204, 161, 0.4);
+}
+
+.change-password-btn:active {
+    transform: scale(0.97);
 }

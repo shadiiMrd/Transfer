@@ -1,4 +1,23 @@
 /* =====================================================
+   VARIABLES
+===================================================== */
+:root {
+    --navy: #2F3A4A;
+    --navy-dark: #1F2B38;
+    --green: #A3CCA1;
+    --green-dark: #8EBF8C;
+    --green-soft: #eef6ee;
+    --bg: #f4f6f5;
+    --surface: #ffffff;
+    --border: #e8edeb;
+    --muted: #7b8794;
+    --danger: #dc3545;
+
+    --shadow-sm: 0 4px 14px rgba(47, 58, 74, 0.08);
+    --shadow-md: 0 14px 40px rgba(47, 58, 74, 0.12);
+}
+
+/* =====================================================
    RESET & GLOBAL
 ===================================================== */
 * {
@@ -8,10 +27,10 @@
 }
 
 body {
-    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
     direction: rtl;
-    background: #f4f6f5;
-    color: #2F3A4A;
+    background: var(--bg);
+    color: var(--navy);
     overflow-x: hidden;
 }
 
@@ -19,42 +38,60 @@ body.menu-open {
     overflow: hidden;
 }
 
+a {
+    color: inherit;
+}
+
 .content {
     padding: 30px 20px;
 }
 
 /* =====================================================
-   TOP BAR
+   TOP BAR  (سرمه‌ای ساده)
 ===================================================== */
 .top-bar {
     height: 60px;
-    background: #A3CCA1;
+    background: linear-gradient(135deg, #1F2B38, #2F3A4A);
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px;
-    font-size: 16px;
+    padding: 0 18px;
     position: relative;
     z-index: 1001;
+    box-shadow: 0 4px 16px rgba(31, 43, 56, 0.16);
+}
+
+.site-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
 }
 
 .toggle-btn {
-    background: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: transparent;
     border: none;
-    font-size: 26px;
-    color: #fff;
+    border-radius: 12px;
     cursor: pointer;
-    padding: 10px;
-    margin: -10px;
+    transition: background 0.2s;
+}
+
+.toggle-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
 }
 
 .toggle-btn:hover {
-    opacity: 0.8;
+    background: rgba(255, 255, 255, 0.12);
 }
 
-.toggle-btn:focus {
-    outline: none;
+.toggle-btn:focus-visible {
+    outline: 2px solid var(--green);
 }
 
 /* =====================================================
@@ -63,7 +100,7 @@ body.menu-open {
 .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(31, 43, 56, 0.45);
     opacity: 0;
     visibility: hidden;
     transition: 0.3s ease;
@@ -82,13 +119,12 @@ body.menu-open .overlay {
     position: fixed;
     top: 0;
     right: -340px;
-    width: 340px;
+    width: 320px;
     max-width: 92%;
     height: 100%;
-    background: #ffffff;
-    box-shadow: -6px 0 30px rgba(0, 0, 0, 0.18);
+    background: var(--surface);
+    box-shadow: -10px 0 40px rgba(31, 43, 56, 0.2);
     transition: right 0.4s ease;
-    padding: 20px;
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -99,78 +135,220 @@ body.menu-open .modern-menu {
     right: 0;
 }
 
-.close-btn {
-    position: absolute;
-    left: 15px;
-    top: 10px;
-    background: none;
-    border: none;
-    font-size: 34px;
-    cursor: pointer;
-    color: #333;
-}
+/* ---------- Header (کارت کاربر) : سبز تو‌پر ---------- */
 
-.close-btn:hover {
-    color: #A3CCA1;
-}
-
-/* =====================================================
-   PROFILE SECTION
-===================================================== */
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 20px 0 30px;
+.menu-head {
+    position: relative;
+    padding: 56px 20px 22px;
+    background: linear-gradient(135deg, #1F2B38, #2F3A4A);
+    color: #fff;
+    border-bottom: 3px solid #A3CCA1;
 }
 
 .profile img {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    border: 2px solid #A3CCA1;
+    border: 3px solid #A3CCA1;
     object-fit: cover;
+    background: #fff;
+    transition: transform 0.25s ease;
 }
 
 .username {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
+    color: #fff;
+    overflow-wrap: anywhere;
 }
 
-/* =====================================================
-   MENU LIST
-===================================================== */
+.user-phone {
+    align-self: flex-start;
+    font-size: 13px;
+    color: #A3CCA1;
+    opacity: 1;
+}
+.close-btn {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    background: rgba(163, 204, 161, 0.15);
+    border: 1px solid rgba(163, 204, 161, 0.35);
+    border-radius: 10px;
+
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1;
+
+    color: #A3CCA1;
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+.close-btn:hover {
+    background: #A3CCA1;
+    color: #1F2B38;
+    border-color: #A3CCA1;
+    transform: rotate(90deg);
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.profile img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    object-fit: cover;
+    background: #fff;
+    transition: transform 0.25s ease;
+}
+
+.profile:hover img {
+    transform: scale(1.05);
+}
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: #fff;
+}
+
+.profile img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid var(--green);
+    object-fit: cover;
+    background: #fff;
+    transition: transform 0.25s ease;
+}
+
+.profile:hover img {
+    transform: scale(1.05);
+}
+
+.profile-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.username {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.user-phone {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--green);
+    opacity: 1;
+}
+
+/* ---------- Menu list ---------- */
 .menu {
     list-style: none;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 18px 14px 16px;
 }
 
 .menu > li {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 }
 
 .menu a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px;
+    gap: 12px;
+    padding: 11px 12px;
     text-decoration: none;
-    font-size: 15px;
-    color: #333;
-    border-radius: 8px;
-    transition: 0.2s;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--navy);
+    border-radius: 12px;
+    transition: background 0.2s;
     cursor: pointer;
 }
 
 .menu a:hover {
-    background: #A3CCA1;
-    color: #fff;
+    background: var(--green-soft);
 }
 
-/* SUBMENU */
+.menu-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    background: var(--green-soft);
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.menu-icon svg {
+    width: 19px;
+    height: 19px;
+    fill: var(--navy);
+}
+
+.menu a:hover .menu-icon,
+.has-sub.open > a .menu-icon {
+    background: var(--green);
+}
+
+.menu-text {
+    flex: 1;
+}
+
+/* Arrow */
+.arrow {
+    width: 8px;
+    height: 8px;
+    border-left: 2px solid var(--green-dark);
+    border-bottom: 2px solid var(--green-dark);
+    transform: rotate(45deg);
+    transition: transform 0.3s ease;
+}
+
+.has-sub.open > a .arrow {
+    transform: rotate(-45deg);
+}
+
+.has-sub.open > a {
+    background: var(--green-soft);
+}
+
+/* ---------- Sub menu ---------- */
 .sub-menu {
     list-style: none;
-    padding-right: 18px;
-    margin-top: 6px;
+    margin: 4px 30px 4px 0;
+    padding-right: 14px;
+    border-right: 2px solid var(--green);
     max-height: 0;
     overflow: hidden;
     transition: max-height 0.35s ease;
@@ -181,23 +359,142 @@ body.menu-open .modern-menu {
 }
 
 .sub-menu li {
-    margin-bottom: 6px;
+    margin: 2px 0;
 }
 
 .sub-menu a {
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #4a5666;
+}
+
+.sub-menu a:hover {
+    background: var(--green-soft);
+    color: var(--navy);
+}
+
+/* ---------- Logout ---------- */
+.menu-logout {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    font: inherit;
     font-size: 14px;
-    background: #f6f8f7;
+    font-weight: 600;
+    color: var(--danger);
+    background: #fff;
+    border: 2px solid #f6d5d9;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
 }
 
-/* Arrow */
-.arrow {
-    font-size: 13px;
-    transition: transform 0.3s ease;
-    color: #A3CCA1;
+.logout-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
 }
 
-.has-sub.open > a .arrow {
-    transform: rotate(-90deg);
+.logout-btn:hover {
+    color: #fff;
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+/* =====================================================
+   MESSAGES
+===================================================== */
+.messages {
+    max-width: 720px;
+    margin: 0 auto 20px;
+}
+
+.message {
+    padding: 13px 18px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--green-soft);
+    border: 1px solid var(--green);
+    border-right: 5px solid var(--green-dark);
+    border-radius: 12px;
+}
+
+.message.error {
+    background: #fdecee;
+    border-color: #f3c0c6;
+    border-right-color: var(--danger);
+}
+
+.message.warning {
+    background: #fff7e6;
+    border-color: #f5d9a0;
+    border-right-color: #e0a100;
+}
+
+/* =====================================================
+   REUSABLE COMPONENTS
+===================================================== */
+.card {
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    padding: 28px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 26px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.btn-primary {
+    color: #fff;
+    border: none;
+    background: var(--navy);
+}
+
+.btn-primary:hover {
+    background: var(--navy-dark);
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    color: var(--navy);
+    background: #fff;
+    border: 2px solid var(--green);
+}
+
+.btn-outline:hover {
+    background: var(--green-soft);
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: scale(0.97);
 }
 
 /* =====================================================
@@ -222,8 +519,7 @@ body.menu-open .modern-menu {
     padding: 18px;
     border-radius: 16px;
     width: 320px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-md);
     transition: opacity 0.3s ease;
 }
 
@@ -232,7 +528,6 @@ body.menu-open .map-control-panel {
     pointer-events: none;
 }
 
-/* Hide results when menu open */
 body.menu-open .map-control-panel .results-box {
     display: none !important;
 }
@@ -250,26 +545,26 @@ body.menu-open .map-control-panel .results-box {
     padding: 9px 12px;
     margin-bottom: 10px;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    border: 2px solid var(--border);
+    font-family: inherit;
     font-size: 13px;
-    background: #f9fafb;
+    background: #fafcfb;
     transition: 0.3s;
 }
 
 .map-control-panel select:focus,
 .map-control-panel input:focus {
     outline: none;
-    border-color: #A3CCA1;
+    border-color: var(--green);
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(163, 204, 161, 0.2);
+    box-shadow: 0 0 0 3px rgba(163, 204, 161, 0.22);
 }
 
-/* Results dropdown */
 .map-control-panel .results-box {
     max-height: 160px;
     overflow-y: auto;
     background: #ffffff;
-    border: 1px solid #e5e5e5;
+    border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 12px;
     display: none;
@@ -281,19 +576,19 @@ body.menu-open .map-control-panel .results-box {
     padding: 8px 12px;
     cursor: pointer;
     font-size: 13px;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid #f0f3f2;
 }
 
 .map-control-panel .result-item:hover {
-    background: #f3f6f4;
+    background: var(--green-soft);
 }
 
-/* Buttons */
 .map-control-panel button {
     width: 100%;
     padding: 11px;
     margin-top: 8px;
-    background: #2F3A4A;
+    font-family: inherit;
+    background: var(--navy);
     color: #ffffff;
     border: none;
     border-radius: 10px;
@@ -303,7 +598,7 @@ body.menu-open .map-control-panel .results-box {
 }
 
 .map-control-panel button:hover {
-    background: #1F2B38;
+    background: var(--navy-dark);
 }
 
 .map-control-panel .secondary-btn {
@@ -332,6 +627,10 @@ body.menu-open .leaflet-control-container {
 ===================================================== */
 @media (max-width: 768px) {
 
+    .content {
+        padding: 20px 12px;
+    }
+
     .modern-menu {
         width: 100%;
         right: -100%;
@@ -346,15 +645,6 @@ body.menu-open .leaflet-control-container {
         right: 4%;
         top: 75px;
     }
-
-    .profile img {
-        width: 50px;
-        height: 50px;
-    }
-
-    .toggle-btn {
-        font-size: 24px;
-    }
 }
 
 /* =====================================================
@@ -367,309 +657,3 @@ body.menu-open .leaflet-control-container {
 .visible {
     display: block !important;
 }
-
-.logout-form { display: inline; margin: 0; }
-.logout-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
-
-
-/* =====================================================
-   LOGIN PAGE - Travel Request System
-   Palette (same as the rest of the site):
-   navy #2F3A4A | deep navy #1F2B38 | green #A3CCA1 | bg #f4f6f5
-===================================================== */
-
-:root {
-    --navy: #2F3A4A;
-    --navy-deep: #1F2B38;
-    --green: #A3CCA1;
-    --green-dark: #5f8f5d;      /* برای متن سبز روی پس‌زمینه روشن (کنتراست بهتر) */
-    --bg: #f4f6f5;
-    --border: #e1e5e9;
-    --muted: #6b7a89;
-    --danger: #d4380d;
-    --font: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: var(--font);
-    background: var(--bg);
-    color: var(--navy);
-}
-
-/* =====================================================
-   LAYOUT: دو ستون (فرم سمت راست، تصویر سمت چپ)
-===================================================== */
-
-.login-page {
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: minmax(380px, 5fr) 6fr;
-}
-
-/* =====================================================
-   FORM PANEL
-===================================================== */
-
-.login-panel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 32px;
-}
-
-.login-box {
-    width: 100%;
-    max-width: 400px;
-}
-
-.login-box h1 {
-    margin: 0 0 10px;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.5;
-}
-
-.login-lead {
-    margin: 0 0 32px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.9;
-}
-
-.field { margin-bottom: 20px; }
-
-.field label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.field input[type="text"],
-.field input[type="password"],
-.field input[type="email"] {
-    width: 100%;
-    height: 48px;
-    padding: 0 16px;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    background: #fff;
-    font: inherit;
-    font-size: 15px;
-    color: var(--navy);
-    text-align: right;
-    direction: rtl;
-    transition: border-color .2s, box-shadow .2s;
-}
-
-.field input:focus {
-    outline: none;
-    border-color: var(--green);
-    box-shadow: 0 0 0 4px rgba(163, 204, 161, .25);
-}
-
-.field.has-error input { border-color: #ff4d4f; }
-
-.password-wrap { position: relative; }
-.password-wrap input { padding-left: 64px; }
-
-.toggle-pass {
-    position: absolute;
-    left: 6px;
-    top: 6px;
-    height: 36px;
-    padding: 0 12px;
-    border: none;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-.toggle-pass:hover { background: var(--bg); color: var(--navy); }
-.toggle-pass:focus-visible { outline: 2px solid var(--green); }
-
-/* Errors */
-.field-errors {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
-    color: var(--danger);
-    font-size: 13px;
-}
-
-.form-alert {
-    margin-bottom: 20px;
-    padding: 12px 16px;
-    background: #fff2f0;
-    border: 1px solid #ffccc7;
-    border-radius: 10px;
-    color: var(--danger);
-    font-size: 13px;
-}
-.form-alert ul { list-style: none; margin: 0; padding: 0; }
-
-/* Button */
-.btn-login {
-    width: 100%;
-    height: 50px;
-    margin-top: 8px;
-    border: none;
-    border-radius: 10px;
-    background: var(--navy);
-    color: #fff;
-    font: inherit;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .2s, transform .1s;
-}
-.btn-login:hover { background: var(--navy-deep); }
-.btn-login:active { transform: translateY(1px); }
-.btn-login:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-
-/* Footer links */
-.login-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 28px;
-    font-size: 14px;
-}
-.login-footer a {
-    color: var(--navy);
-    text-decoration: none;
-    border-bottom: 1px solid var(--green);
-    padding-bottom: 2px;
-    transition: color .2s;
-}
-.login-footer a:hover { color: var(--green-dark); }
-
-/* =====================================================
-   ROUTE PANEL: تنها بخش پررنگ صفحه
-===================================================== */
-
-.route-panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 64px 56px;
-    background:
-        radial-gradient(circle at 20% 85%, rgba(163, 204, 161, .12), transparent 55%),
-        var(--navy);
-    color: #fff;
-    overflow: hidden;
-}
-
-/* خطوط نقشه‌مانند بسیار کمرنگ */
-.route-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-    pointer-events: none;
-}
-
-.route-copy { position: relative; max-width: 440px; }
-
-.route-copy h2 {
-    margin: 0 0 14px;
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.7;
-}
-
-.route-copy p {
-    margin: 0;
-    color: rgba(255,255,255,.72);
-    font-size: 15px;
-    line-height: 1.9;
-}
-
-.route-svg {
-    position: relative;
-    width: 100%;
-    max-width: 560px;
-    align-self: center;
-    overflow: visible;
-}
-
-.route-svg text {
-    fill: #fff;
-    font-family: var(--font);
-    font-size: 14px;
-}
-
-/* انیمیشن: فقط یک لحظه‌ی هماهنگ هنگام بارگذاری */
-.route-mask {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: draw-route 2.4s .3s cubic-bezier(.5, 0, .2, 1) forwards;
-}
-
-.stop { opacity: 0; animation: show-stop .5s ease forwards; }
-.stop-1 { animation-delay: .2s; }
-.stop-2 { animation-delay: 1.3s; }
-.stop-3 { animation-delay: 2.5s; }
-
-@keyframes draw-route { to { stroke-dashoffset: 0; } }
-@keyframes show-stop  { to { opacity: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-    .route-mask { animation: none; stroke-dashoffset: 0; }
-    .stop { animation: none; opacity: 1; }
-}
-
-/* =====================================================
-   RESPONSIVE
-===================================================== */
-
-@media (max-width: 900px) {
-    .login-page { grid-template-columns: 1fr; }
-    .route-panel { order: -1; padding: 32px 24px 8px; }
-    .route-copy h2 { font-size: 22px; }
-    .route-copy p { display: none; }
-    .route-svg { max-width: 320px; }
-}
-
-@media (max-width: 480px) {
-    .login-panel { padding: 28px 20px 40px; }
-    .login-box h1 { font-size: 24px; }
-    .login-footer { flex-direction: column; align-items: flex-start; }
-}
-
-/* =====================================================
-   CAPTCHA (django-simple-captcha)
-===================================================== */
-
-.field img.captcha {
-    display: block;
-    margin-bottom: 10px;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    background: #fff;
-}
-
-/* =====================================================
-   FLASH MESSAGES (مثلاً بعد از خروج)
-===================================================== */
-
-.flash {
-    margin-bottom: 20px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    background: #f3f9f2;
-    border: 1px solid #cfe5cd;
-    color: #3d6b3b;
-    font-size: 13.5px;
-}
-.flash-error { background: #fff2f0; border-color: #ffccc7; color: var(--danger); }

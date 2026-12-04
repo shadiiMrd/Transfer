@@ -3,6 +3,8 @@ from django.contrib.auth import login, logout, authenticate
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_not_required
+from django.contrib.auth.views import PasswordChangeView
+from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect
 from django.contrib.auth import views as auth_views
 from django.urls import reverse_lazy
@@ -73,9 +75,7 @@ class LogoutView(auth_views.LogoutView):
 
 
 def profile(request):
-    user = get_object_or_404(User, id=request.user.id)
-    return render(request, 'accounts/profile.html',
-                  {'user': user})
+    return render(request, 'accounts/profile.html', )
 
 
 def editProfile(request):
@@ -83,27 +83,41 @@ def editProfile(request):
     if request.method == 'POST':
         form = EditProfileForm(request.POST, request.FILES, instance=user)
         if form.is_valid():
-            img = form.cleaned_data.get('remove_profile_img')
-            if img:
-                if request.user.profile_img:
-                    request.user.profile_img.delete(save=False)
-                request.user.profile_img = None
             form.save()
+            messages.success(request, 'اطلاعات پروفایل با موفقیت ذخیره شد.')
             return redirect('accounts:profile')
     else:
         form = EditProfileForm(instance=user)
-    return render(request, 'accounts/edit.html',
-                  {'user': user, 'form': form})
+    return render(request, 'accounts/profile_edit.html', {'form': form})
 
 
-def remove_profile_img(request):
-    if request.method == "POST":
-        if request.user.profile_img:
-            request.user.profile_img.delete(save=False)
-            request.user.profile_img = None
-            request.user.save()
+class ChangePasswordView(PasswordChangeView , SuccessMessageMixin):
+    form_class = PasswordChangeForm
+    template_name = 'accounts/password_change.html'
+    success_url = reverse_lazy('accounts:profile')
+    success_message = "رمز عبور شما با موفقیت تغییر کرد."
 
-    return redirect('accounts:editProfile')
+
+class CustomPasswordResetView(auth_views.PasswordResetView):
+    form_class = CustomPasswordResetForm
+    template_name = "accounts/password_reset_form.html"
+    email_template_name = "accounts/password_reset_email.txt"
+    html_email_template_name = "accounts/password_reset_email.html"
+    subject_template_name = "accounts/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+class CustomPasswordResetDoneView(auth_views.PasswordResetDoneView):
+    template_name = "accounts/password_reset_done.html"
+
+
+class CustomPasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    form_class = CustomSetPasswordForm
+    template_name = "accounts/password_reset_confirm.html"
+    success_url = reverse_lazy("accounts:password_reset_complete")
+
+
+class CustomPasswordResetCompleteView(auth_views.PasswordResetCompleteView):
+    template_name = "accounts/password_reset_complete.html"
 
 
 def car_info(request):

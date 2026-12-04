@@ -2,75 +2,120 @@
 {% load static %}
 
 {% block title %}
-پروفایل
+    پروفایل
 {% endblock %}
 
 {% block css %}
-<link rel="stylesheet" href="{% static 'accounts/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
 {% endblock %}
 
 {% block body %}
-<div class="content">
+    <div class="content">
 
-    <div class="profile-card">
+        <div class="profile-card">
 
-        <!-- Header with Image -->
-        <div class="profile-header">
-
-            <div class="profile-avatar">
-                {% if user.profile_img %}
-                    <img src="{{ user.profile_img.url }}" alt="profile">
-                {% else %}
-                    <img src="{% static 'accounts/default-avatar.png' %}" alt="profile">
-                {% endif %}
+            <!-- Cover + Avatar -->
+            <div class="profile-cover">
+                <div class="profile-avatar">
+                    {% if user.profile_img %}
+                        <img src="{{ user.profile_img.url }}" alt="profile">
+                    {% else %}
+                        <img src="{% static 'accounts/default-avatar.png' %}"
+                             alt="profile"
+                             style="display: block; margin: 0 auto;">
+                    {% endif %}
+                </div>
             </div>
 
+            <!-- Name -->
             <div class="profile-title">
                 <h2>{{ user.first_name }} {{ user.last_name }}</h2>
-                <span class="user-phone">{{ user.phone }}</span>
+                <span class="user-phone" dir="ltr">{{ user.phone }}</span>
             </div>
 
-        </div>
+            <!-- Info grid -->
+            <div class="profile-body">
 
-        <!-- Body -->
-        <div class="profile-body">
+                <div class="profile-item">
+                    <div class="item-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+                        </svg>
+                    </div>
+                    <div class="item-text">
+                        <span class="label">نام</span>
+                        <span class="value">{{ user.first_name|default:"ثبت نشده" }}</span>
+                    </div>
+                </div>
 
-            <div class="profile-item">
-                <span class="label">نام:</span>
-                <span class="value">{{ user.first_name }}</span>
+                <div class="profile-item">
+                    <div class="item-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+                        </svg>
+                    </div>
+                    <div class="item-text">
+                        <span class="label">نام خانوادگی</span>
+                        <span class="value">{{ user.last_name|default:"ثبت نشده" }}</span>
+                    </div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="item-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>
+                        </svg>
+                    </div>
+                    <div class="item-text">
+                        <span class="label">شماره تماس</span>
+                        <span class="value ltr">{{ user.phone|default:"ثبت نشده" }}</span>
+                    </div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="item-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v.5l8 5 8-5V6H4zm16 12V9l-8 5-8-5v9h16z"/>
+                        </svg>
+                    </div>
+                    <div class="item-text">
+                        <span class="label">ایمیل</span>
+                        <span class="value ltr">{{ user.email|default:"ثبت نشده" }}</span>
+                    </div>
+                </div>
+
+                <div class="profile-item profile-item-wide">
+                    <div class="item-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm5 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-4 9h8v-.5c0-1.4-1.8-2.5-4-2.5s-4 1.1-4 2.5V17zm10-8v2h6V9h-6zm0 4v2h6v-2h-6z"/>
+                        </svg>
+                    </div>
+                    <div class="item-text">
+                        <span class="label">کد ملی</span>
+                        <span class="value ltr">{{ user.nationalCode|default:"ثبت نشده" }}</span>
+                    </div>
+                </div>
+
             </div>
 
-            <div class="profile-item">
-                <span class="label">نام خانوادگی:</span>
-                <span class="value">{{ user.last_name }}</span>
+            <!-- Footer -->
+            <div class="profile-footer">
+                <a class="edit-profile-btn" href="{% url 'accounts:editProfile' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                    </svg>
+                    ویرایش اطلاعات
+                </a>
+
+                <a class="change-password-btn" href="{% url 'accounts:change_password' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                    </svg>
+                    تغییر رمز عبور
+                </a>
             </div>
 
-            <div class="profile-item">
-                <span class="label">شماره تماس:</span>
-                <span class="value">{{ user.phone }}</span>
-            </div>
-
-            <div class="profile-item">
-                <span class="label">ایمیل:</span>
-                <span class="value">{{ user.email|default:"ثبت نشده" }}</span>
-            </div>
-
-            <div class="profile-item">
-                <span class="label">کد ملی:</span>
-                <span class="value">{{ user.nationalCode|default:"ثبت نشده" }}</span>
-            </div>
-
-        </div>
-
-        <!-- Footer -->
-        <div class="profile-footer">
-            <a class="edit-profile-btn" href="{% url 'accounts:editProfile' %}">ویرایش اطلاعات</a>
         </div>
 
     </div>
-
-</div>
 {% endblock %}
-
-
-

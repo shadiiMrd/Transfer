@@ -4,8 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>ثبت‌نام در سامانه درخواست سفر</title>
-    <script>document.documentElement.classList.add('js');</script>
+
+    <script>
+        document.documentElement.classList.add('js');
+    </script>
+
+    <!-- Vazirmatn Font -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
+    <!-- CSS Files -->
     <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
     <link rel="stylesheet" href="{% static 'accounts/css/signup.css' %}">
 </head>
@@ -33,7 +43,8 @@
 
                     <div class="role-block">
                         <p class="role-label">نوع کاربری</p>
-                        <div class="role-native">{{ form.is_driver }} <label for="{{ form.is_driver.id_for_label }}">{{ form.is_driver.label }}</label></div>
+                        <div class="role-native">{{ form.is_driver }} <label
+                                for="{{ form.is_driver.id_for_label }}">{{ form.is_driver.label }}</label></div>
                         <div class="role-cards" role="radiogroup" aria-label="نوع کاربری">
                             <button type="button" class="role-card" role="radio" data-driver="0" aria-checked="true">
                                 <strong>درخواست‌دهنده</strong><span>درخواست سفر ثبت می‌کنم</span>

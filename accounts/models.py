@@ -50,9 +50,9 @@ class User(AbstractBaseUser):
     ostan = models.CharField(choices=CITY_CHOICES, blank=True, null=True)
     phone = models.CharField(unique=True, max_length=11)
 
-    email = models.EmailField(blank=True, null=True)
+    email = models.EmailField(unique=True, blank=True, null=True)
     nationalCode = models.CharField(max_length=20, blank=True, null=True)
-    profile_img = models.ImageField(upload_to= 'accounts/profiles/',blank=True, null=True)
+    profile_img = models.ImageField(upload_to='accounts/profiles/', blank=True, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -78,3 +78,6 @@ class User(AbstractBaseUser):
     @property
     def is_staff(self):
         return self.is_admin
+
+    def clean_email(self):
+        return self.cleaned_data['email'].strip().lower()

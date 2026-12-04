@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 {% load static %}
 <html lang="fa" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ورود به سامانه درخواست سفر</title>
-    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
+    <!-- Vazirmatn Font -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
+    <!-- Login CSS -->
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
 </head>
+
 <body>
 <main class="login-page">
 
@@ -36,7 +43,9 @@
                         {% if field.field.widget.input_type == 'password' %}
                             <div class="password-wrap">
                                 {{ field }}
-                                <button type="button" class="toggle-pass" aria-label="نمایش یا پنهان کردن رمز عبور">نمایش</button>
+                                <button type="button" class="toggle-pass" aria-label="نمایش یا پنهان کردن رمز عبور">
+                                    نمایش
+                                </button>
                             </div>
                         {% else %}
                             {{ field }}
@@ -44,7 +53,8 @@
 
                         {% if field.errors %}
                             <ul class="field-errors">
-                                {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>{% endfor %}
                             </ul>
                         {% endif %}
                     </div>
@@ -58,7 +68,7 @@
             </form>
 
             <div class="login-footer">
-                <a href="#">رمز عبور را فراموش کرده‌اید؟</a>
+                <a href="{% url 'accounts:password_reset' %}">رمز عبورت را فراموش کرده‌ای؟</a>
                 <a href="{% url 'accounts:signup' %}">ساخت حساب جدید</a>
             </div>
         </div>

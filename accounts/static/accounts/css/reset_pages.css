@@ -1,0 +1,86 @@
+/* استایل‌های مکمل صفحات بازیابی رمز
+   (کارت، فیلد، دکمه و خطاها از change_password.css می‌آیند) */
+
+/* فیلد ایمیل بدون دکمه نمایش، پس فاصله اضافه سمت دکمه لازم نیست */
+.input-wrap.plain .form-input,
+.input-wrap.plain input {
+  padding-inline: 14px;
+  direction: ltr;       /* ایمیل چپ‌به‌راست تایپ می‌شود */
+  text-align: right;
+}
+
+.input-wrap.plain input::placeholder { text-align: right; }
+
+/* ---------- بلوک وضعیت ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.status-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--navy);
+  background: rgba(163, 204, 161, 0.45);
+  border-radius: 50%;
+}
+
+.status-icon.status-ok {
+  color: #fff;
+  background: var(--green-deep);
+}
+
+.status-icon.status-warn {
+  color: var(--danger);
+  background: #fbefee;
+}
+
+.status-text {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- نکته‌ها ---------- */
+.notes {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.notes li {
+  position: relative;
+  padding-inline-start: 18px;
+  margin-bottom: 6px;
+}
+
+.notes li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.8em;
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+/* ---------- لینکی که شبیه دکمه است ---------- */
+a.btn-link {
+  display: grid;
+  place-items: center;
+  margin-top: 16px;
+  text-decoration: none;
+}
+
+a.btn-link:hover { color: #fff; }

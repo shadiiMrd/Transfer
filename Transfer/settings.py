@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 from datetime import timedelta
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -39,11 +40,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'axes.middleware.AxesMiddleware',
-    'ticket.middleware.LoginRequiredMiddleware',
-
+    'django.contrib.auth.middleware.LoginRequiredMiddleware'
 ]
 
-ROOT_URLCONF = 'transfer.urls'
+ROOT_URLCONF = 'Transfer.urls'
 
 TEMPLATES = [
     {
@@ -61,8 +61,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'transfer.wsgi.application'
-ASGI_APPLICATION = 'transfer.asgi.application'
+WSGI_APPLICATION = 'Transfer.wsgi.application'
+ASGI_APPLICATION = 'Transfer.asgi.application'
 
 DATABASES = {
     'default': {
@@ -72,18 +72,10 @@ DATABASES = {
 }
 
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator', },
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', },
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator', },
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator', },
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -117,9 +109,11 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media/'
 
 # Email
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_HOST_USER = 'shadiiim77@gmail.com'
-EMAIL_HOST_PASSWORD = 'kfdi onnc bykj rpxt'
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
+EMAIL_HOST_USER = "shadiim77@gmail.com"
+EMAIL_HOST_PASSWORD = "cpkl ikfj lnqr auir"
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+PASSWORD_RESET_TIMEOUT = 60 * 60

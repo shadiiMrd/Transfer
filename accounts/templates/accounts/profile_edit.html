@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    ویرایش اطلاعات
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'accounts/css/profile_edit.css' %}">
+{% endblock %}
+
+{% block body %}
+    <div class="content">
+
+        <div class="edit-card">
+
+            <!-- Cover + Avatar -->
+            <div class="edit-cover">
+                <div class="edit-avatar">
+                    {% if form.instance.profile_img %}
+                        <img id="profilePreview" src="{{ form.instance.profile_img.url }}" alt="Profile Image">
+                    {% else %}
+                        <img id="profilePreview" src="{% static 'accounts/default-avatar.png' %}" alt="Profile Image">
+                    {% endif %}
+
+                    <label for="id_profile_img" class="avatar-camera" title="انتخاب عکس جدید">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 14a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.2a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z"/>
+                        </svg>
+                    </label>
+                </div>
+            </div>
+
+            <div class="edit-head">
+                <h2>ویرایش اطلاعات پروفایل</h2>
+                <p class="file-name" id="fileName">برای تغییر عکس، روی آیکن دوربین بزنید</p>
+
+                <div class="avatar-actions">
+                    <button type="button" id="removeFile" class="link-btn link-btn-warn" style="display:none;">
+                        لغو تصویر انتخاب‌شده
+                    </button>
+
+                    {% if form.instance.profile_img %}
+                        <!-- فرم جدا (تو در تو نیست) -->
+                        <form method="post" action="{% url 'accounts:remove_profile_img' %}"
+                              onsubmit="return confirm('تصویر پروفایل حذف شود؟');">
+                            {% csrf_token %}
+                            <button type="submit" class="link-btn link-btn-danger">حذف کامل تصویر پروفایل</button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                {% for error in form.profile_img.errors %}
+                    <div class="error-text center">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- MAIN FORM -->
+            <form method="post" enctype="multipart/form-data" class="edit-form">
+                {% csrf_token %}
+
+                <!-- input مخفی فایل -->
+                {{ form.profile_img }}
+
+                {% if form.non_field_errors %}
+                    <div class="error-text center">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="form-grid">
+                    {% for field in form %}
+                        {% if field.name != "profile_img" %}
+                            <div class="form-group {% if field.name == 'nationalCode' %}form-group-wide{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="error-text">{{ field.errors }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>
+                        </svg>
+                        ذخیره تغییرات
+                    </button>
+                    <a href="{% url 'accounts:profile' %}" class="btn-cancel">انصراف</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- IMAGE MODAL -->
+    <div id="imageModal" class="image-modal">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modalImage" alt="">
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("id_profile_img");
+        const fileNameSpan = document.getElementById("fileName");
+        const removeBtn = document.getElementById("removeFile");
+        const profilePreview = document.getElementById("profilePreview");
+
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("modalImage");
+        const closeModal = document.querySelector(".close-modal");
+
+        const defaultText = fileNameSpan.textContent;
+        const originalSrc = profilePreview.src;   // عکس فعلی، برای برگشت بعد از لغو
+
+        /* Preview selected image */
+        fileInput.addEventListener("change", function () {
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                fileNameSpan.textContent = file.name;
+                removeBtn.style.display = "inline-block";
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    profilePreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        /* Cancel selected (not saved yet) */
+        removeBtn.addEventListener("click", function () {
+            fileInput.value = "";
+            fileNameSpan.textContent = defaultText;
+            removeBtn.style.display = "none";
+            profilePreview.src = originalSrc;
+        });
+
+        /* Click avatar → open modal */
+        profilePreview.addEventListener("click", function () {
+            modal.style.display = "flex";
+            modalImg.src = this.src;
+        });
+
+        /* Close modal */
+        function hideModal() {
+            modal.style.display = "none";
+        }
+
+        closeModal.addEventListener("click", hideModal);
+        modal.addEventListener("click", function (e) {
+            if (e.target === modal) hideModal();
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") hideModal();
+        });
+    </script>
+{% endblock %}

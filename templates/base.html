@@ -4,6 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'base.css' %}">
 
@@ -18,29 +19,40 @@
 <body>
 
 <header class="top-bar">
-    <button class="toggle-btn" onclick="toggleMenu()">☰</button>
-    <span>وب‌سایت من</span>
+    <button class="toggle-btn" onclick="toggleMenu()" aria-label="باز کردن منو">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+    </button>
+    <span class="site-title">وب‌سایت من</span>
 </header>
 
 <div class="overlay" onclick="toggleMenu()"></div>
 
 <nav class="modern-menu">
-    <!-- Close button -->
-    <button class="close-btn" onclick="toggleMenu()">×</button>
 
-    <!-- User profile -->
-    <div class="profile">
-        {% if request.user.profile_img %}
-            <img src={{ request.user.profile_img.url }} alt="User">
-        {% endif %}
-        <span class="username">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+    <!-- User card -->
+    <div class="menu-head">
+        <button class="close-btn" onclick="toggleMenu()" aria-label="بستن منو">&times;</button>
+
+        <a class="profile" href="{% url 'accounts:profile' %}">
+            {% if request.user.profile_img %}
+                <img src="{{ request.user.profile_img.url }}" alt="User">
+            {% else %}
+                <img src="{% static 'accounts/default-avatar.png' %}" alt="User">
+            {% endif %}
+            <div class="profile-text">
+                <span class="username">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+                <span class="user-phone" dir="ltr">{{ request.user.phone }}</span>
+            </div>
+        </a>
     </div>
 
     <ul class="menu">
+
         <li class="has-sub">
             <a href="#">
-                حساب کاربری
-                <span class="arrow">◀</span>
+                <span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg></span>
+                <span class="menu-text">حساب کاربری</span>
+                <span class="arrow"></span>
             </a>
             <ul class="sub-menu">
                 <li><a href="{% url 'accounts:profile' %}">پروفایل</a></li>
@@ -53,50 +65,66 @@
 
         <li class="has-sub">
             <a href="#">
-                درخواست ها
-                <span class="arrow">◀</span>
+                <span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 6a2 2 0 0 0-1.9-1.3H7A2 2 0 0 0 5.1 6L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.1-6zM7 6.7h10l1.3 3.8H5.7L7 6.7zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></span>
+                <span class="menu-text">درخواست‌ها</span>
+                <span class="arrow"></span>
             </a>
             <ul class="sub-menu">
                 <li><a href="{% url 'tracking:request' %}">ثبت درخواست جدید</a></li>
                 {% if request.user.is_admin or request.user.is_driver %}
-                    <li><a href="{% url 'tracking:driver_request' %}">لیست درخواست ها</a></li>
+                    <li><a href="{% url 'tracking:driver_request' %}">لیست درخواست‌ها</a></li>
                 {% else %}
-                    <li><a href="{% url 'tracking:driver_request' %}">درخواست های من</a></li>
+                    <li><a href="{% url 'tracking:driver_request' %}">درخواست‌های من</a></li>
                 {% endif %}
-                <li><a href="{% url 'tracking:report' %}">گزارش درخواست ها</a></li>
+                <li><a href="{% url 'tracking:report' %}">گزارش درخواست‌ها</a></li>
             </ul>
         </li>
+
         <li class="has-sub">
             <a href="#">
-                پشتیبانی
-                <span class="arrow">◀</span>
+                <span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1v1a2 2 0 0 1-2 2h-3v2h3a4 4 0 0 0 4-4v-1a3 3 0 0 0 1-2.2V11a9 9 0 0 0-9-9z"/></svg></span>
+                <span class="menu-text">پشتیبانی</span>
+                <span class="arrow"></span>
             </a>
             <ul class="sub-menu">
                 <li><a href="{% url 'ticket:ticket_add' %}">ثبت تیکت پشتیبانی</a></li>
-                <li><a href="{% url 'ticket:ticket_list' %}">لیست تیکت ها</a></li>
+                <li><a href="{% url 'ticket:ticket_list' %}">لیست تیکت‌ها</a></li>
             </ul>
         </li>
+
         <li class="has-sub">
             <a href="#">
-                تنظیمات
-                <span class="arrow">◀</span>
+                <span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4L9 5.1a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></span>
+                <span class="menu-text">تنظیمات</span>
+                <span class="arrow"></span>
             </a>
             <ul class="sub-menu">
-                <li><a href="#">حساب کاربری</a></li>
+                <li><a href="{% url 'accounts:editProfile' %}">ویرایش اطلاعات</a></li>
                 <li><a href="#">امنیت</a></li>
             </ul>
         </li>
 
-        <li>
+        <li class="menu-logout">
             <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
                 {% csrf_token %}
-                <button type="submit" class="logout-btn">خروج</button>
+                <button type="submit" class="logout-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17v-3H3v-4h7V7l5 5-5 5zm9-14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7v-2h7V5h-7V3h7z"/></svg>
+                    خروج
+                </button>
             </form>
         </li>
     </ul>
 </nav>
 
 <div class="content">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     {% block body %}{% endblock %}
 </div>
 
@@ -106,23 +134,22 @@
         function toggleMenu() {
             document.body.classList.toggle("menu-open");
         }
-
         window.toggleMenu = toggleMenu;
 
-        // Submenu toggle
+        // بستن منو با Escape
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") document.body.classList.remove("menu-open");
+        });
+
+        // Submenu toggle (فقط یکی باز می‌مونه)
         document.querySelectorAll(".has-sub > a").forEach(function (item) {
             item.addEventListener("click", function (e) {
                 e.preventDefault();
-
                 const parent = this.parentElement;
 
-                // اگر میخوای فقط یکی باز بمونه این بخش رو نگه دار
                 document.querySelectorAll(".has-sub").forEach(function (el) {
-                    if (el !== parent) {
-                        el.classList.remove("open");
-                    }
+                    if (el !== parent) el.classList.remove("open");
                 });
-
                 parent.classList.toggle("open");
             });
         });

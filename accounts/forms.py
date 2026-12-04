@@ -1,6 +1,8 @@
 from captcha.fields import CaptchaField
-from django.contrib.auth.forms import ReadOnlyPasswordHashField
+from django.contrib.auth.forms import ReadOnlyPasswordHashField, PasswordResetForm
 from django.contrib.auth.forms import BaseUserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
+
 from tracking.models import *
 from django import forms
 import re
@@ -10,6 +12,8 @@ error = {
 }
 
 DIGIT_MAP = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+
+MAX_IMG_SIZE = 2 * 1024 * 1024
 
 
 def normalize_digits(value):
@@ -152,7 +156,7 @@ class EditProfileForm(forms.ModelForm):
         widgets = {
             'profile_img': forms.FileInput(attrs={
                 'style': 'display:none;',
-                'accept': 'image/*'
+                'accept': 'image/*',
             }),
         }
 
@@ -164,6 +168,71 @@ class EditProfileForm(forms.ModelForm):
             'email': 'ایمیل',
             'nationalCode': 'کدملی',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # اسم فایل فعلی رو نگه می‌داریم تا اگه عکس جدید آپلود شد، قبلی پاک بشه
+        self._old_img = self.instance.profile_img.name or None
+
+    def clean_profile_img(self):
+        uploaded = self.files.get('profile_img')  # فقط اگه فایل جدید آپلود شده
+        if uploaded and uploaded.size > MAX_IMG_SIZE:
+            raise forms.ValidationError('حجم عکس نباید بیشتر از ۲ مگابایت باشد.')
+        return self.cleaned_data.get('profile_img')
+
+    def clean_nationalCode(self):
+        code = self.cleaned_data.get('nationalCode')
+        if code and (not str(code).isdigit() or len(str(code)) != 10):
+            raise forms.ValidationError('کد ملی باید ۱۰ رقم باشد.')
+        return code
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if commit:
+            user.save()
+            new_name = user.profile_img.name if user.profile_img else None
+            # اگه عکس جدید جایگزین شده، فایل قبلی رو از دیسک پاک کن
+            if self._old_img and self._old_img != new_name:
+                storage = User._meta.get_field('profile_img').storage
+                storage.delete(self._old_img)
+        return user
+
+
+class CustomPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "رمز عبور فعلی"
+        self.fields["new_password1"].label = "رمز عبور جدید"
+        self.fields["new_password2"].label = "تکرار رمز عبور جدید"
+        for field in self.fields.values():
+            field.widget.attrs.update({"class": "form-input"})
+        # autocomplete باعث می‌شود password managerهای مرورگر درست رفتار کنند.
+        self.fields["old_password"].widget.attrs["autocomplete"] = "current-password"
+        self.fields["new_password1"].widget.attrs["autocomplete"] = "new-password"
+        self.fields["new_password2"].widget.attrs["autocomplete"] = "new-password"
+
+
+class CustomPasswordResetForm(PasswordResetForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = "ایمیل"
+        self.fields["email"].widget.attrs.update({
+            "class": "form-input",
+            "autocomplete": "email",
+            "placeholder": "example@mail.com",
+        })
+
+
+class CustomSetPasswordForm(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "رمز عبور جدید"
+        self.fields["new_password2"].label = "تکرار رمز عبور جدید"
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                "class": "form-input",
+                "autocomplete": "new-password",
+            })
 
 
 class AddCarForm(forms.Form):

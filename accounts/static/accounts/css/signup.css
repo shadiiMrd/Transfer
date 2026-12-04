@@ -1,35 +1,39 @@
+
 /* =====================================================
-   SIGNUP PAGE - فقط تفاوت‌ها با login.css
-   (login.css باید قبل از این فایل لود شود)
+   SIGNUP PAGE - Differences with login.css
+   login.css must be loaded before this file
 ===================================================== */
 
-/* فرم ثبت‌نام بلندتر است: از بالا شروع شود تا روی صفحه‌های کوتاه بریده نشود */
+/* فرم ثبت‌نام بلندتر است */
 .login-panel {
     align-items: flex-start;
     padding-top: 56px;
     padding-bottom: 56px;
 }
 
-/* پنل تصویری هنگام اسکرول فرم در جای خود بماند */
+/* پنل تصویری */
 .route-panel {
     position: sticky;
     top: 0;
     height: 100vh;
-    justify-content: flex-start;   /* مسیر دقیقاً زیر عنوان می‌آید، نه ته صفحه */
+    justify-content: flex-start;
     gap: 12px;
     padding: 40px 48px;
 }
 
-.route-copy h2 { font-size: 28px; margin-bottom: 10px; }
+.route-copy h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
 
-/* اندازه‌ی مسیر با ارتفاع صفحه تنظیم می‌شود تا هیچ‌وقت بریده نشود */
+/* اندازه مسیر */
 .route-svg {
     max-width: 520px;
     max-height: calc(100vh - 240px);
     margin-top: 0;
 }
 
-/* ورودی‌های بیشتر: ایمیل، شماره و ... */
+/* ورودی‌های بیشتر */
 .field input[type="tel"],
 .field input[type="number"] {
     width: 100%;
@@ -39,6 +43,7 @@
     border-radius: 10px;
     background: #fff;
     font: inherit;
+    font-family: var(--font);
     font-size: 15px;
     color: var(--navy);
     text-align: right;
@@ -53,7 +58,7 @@
     box-shadow: 0 0 0 4px rgba(163, 204, 161, .25);
 }
 
-/* راهنمای فیلد (مثلاً شرایط رمز عبور جنگو) */
+/* راهنمای فیلد */
 .field-help {
     margin-top: 8px;
     color: var(--muted);
@@ -63,19 +68,21 @@
 
 .field-help ul {
     margin: 0;
-    padding: 0 18px 0 0;   /* RTL: فضای بولت سمت راست */
+    padding: 0 18px 0 0;
 }
 
-.field-help li { margin-bottom: 2px; }
+.field-help li {
+    margin-bottom: 2px;
+}
 
 /* =====================================================
-   SELECT (کمبو باکس، مثلاً استان)
+   SELECT
 ===================================================== */
 
 .field select {
     width: 100%;
     height: 48px;
-    padding: 0 16px 0 44px;          /* RTL: جا برای فلش سمت چپ */
+    padding: 0 16px 0 44px;
     border: 2px solid var(--border);
     border-radius: 10px;
     background-color: #fff;
@@ -83,6 +90,7 @@
     background-repeat: no-repeat;
     background-position: left 16px center;
     font: inherit;
+    font-family: var(--font);
     font-size: 15px;
     color: var(--navy);
     text-align: right;
@@ -93,7 +101,9 @@
     transition: border-color .2s, box-shadow .2s;
 }
 
-.field select:hover { border-color: #c9d3cb; }
+.field select:hover {
+    border-color: #c9d3cb;
+}
 
 .field select:focus {
     outline: none;
@@ -101,95 +111,231 @@
     box-shadow: 0 0 0 4px rgba(163, 204, 161, .25);
 }
 
-.field.has-error select { border-color: #ff4d4f; }
+.field.has-error select {
+    border-color: #ff4d4f;
+}
 
 .field select option {
     font-family: var(--font);
     color: var(--navy);
 }
 
-/* ریسپانسیو */
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
 @media (max-width: 900px) {
-    .login-panel { padding-top: 28px; padding-bottom: 40px; }
-    .route-panel { position: relative; height: auto; padding: 32px 24px 8px; }
-    .route-copy h2 { font-size: 22px; }
-    .route-svg { max-width: 320px; max-height: none; }
+    .login-panel {
+        padding-top: 28px;
+        padding-bottom: 40px;
+    }
+
+    .route-panel {
+        position: relative;
+        height: auto;
+        padding: 32px 24px 8px;
+    }
+
+    .route-copy h2 {
+        font-size: 22px;
+    }
+
+    .route-svg {
+        max-width: 320px;
+        max-height: none;
+    }
 }
 
 /* =====================================================
    MULTI-STEP FORM
 ===================================================== */
 
-[hidden] { display: none !important; }
+[hidden] {
+    display: none !important;
+}
 
-.step { border: 0; margin: 0; padding: 0; min-width: 0; }
-.steps-nav, .step-title { display: none; }
+.step {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
 
-.js .steps-nav { display: flex; gap: 6px; margin-bottom: 12px; }
-.js .step-title { display: block; margin: 0 0 22px; color: var(--muted); font-size: 13px; }
-.js .step { display: none; }
-.js .step.active { display: block; animation: step-in .35s ease; }
+.steps-nav,
+.step-title {
+    display: none;
+}
+
+.js .steps-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.js .step-title {
+    display: block;
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.js .step {
+    display: none;
+}
+
+.js .step.active {
+    display: block;
+    animation: step-in .35s ease;
+}
 
 .steps-nav span {
-    flex: 1; height: 4px; border-radius: 4px;
-    background: var(--border); transition: background .3s;
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+    transition: background .3s;
 }
-.steps-nav span.on { background: var(--green); }
+
+.steps-nav span.on {
+    background: var(--green);
+}
 
 @keyframes step-in {
-    from { opacity: 0; transform: translateX(-14px); }
-    to   { opacity: 1; transform: none; }
+    from {
+        opacity: 0;
+        transform: translateX(-14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
-.form-nav { display: flex; gap: 12px; margin-top: 8px; }
-.form-nav .btn-login { flex: 1; margin-top: 0; }
+.form-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.form-nav .btn-login {
+    flex: 1;
+    margin-top: 0;
+}
+
 .btn-back {
-    height: 50px; padding: 0 24px;
-    border: 2px solid var(--border); border-radius: 10px;
-    background: #fff; color: var(--navy);
-    font: inherit; font-size: 15px; cursor: pointer;
+    height: 50px;
+    padding: 0 24px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
     transition: border-color .2s;
 }
-.btn-back:hover { border-color: var(--green); }
+
+.btn-back:hover {
+    border-color: var(--green);
+}
 
 /* =====================================================
    LIVE ERRORS + SHAKE
 ===================================================== */
 
-.live-error { margin: 6px 0 0; color: var(--danger); font-size: 13px; }
-.live-error:empty { display: none; }
-
-.field.shake { animation: shake .35s; }
-@keyframes shake {
-    20%, 60% { transform: translateX(6px); }
-    40%, 80% { transform: translateX(-6px); }
+.live-error {
+    margin: 6px 0 0;
+    color: var(--danger);
+    font-size: 13px;
 }
 
-.field-help summary { cursor: pointer; }
+.live-error:empty {
+    display: none;
+}
+
+.field.shake {
+    animation: shake .35s;
+}
+
+@keyframes shake {
+    20%, 60% {
+        transform: translateX(6px);
+    }
+
+    40%, 80% {
+        transform: translateX(-6px);
+    }
+}
+
+.field-help summary {
+    cursor: pointer;
+}
 
 /* =====================================================
    ROLE CARDS
 ===================================================== */
 
-.role-block { margin-bottom: 8px; }
-.role-label { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
-.role-cards { display: none; grid-template-columns: 1fr 1fr; gap: 12px; }
-.js .role-cards { display: grid; }
-.js .role-native { display: none; }
+.role-block {
+    margin-bottom: 8px;
+}
+
+.role-label {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.role-cards {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.js .role-cards {
+    display: grid;
+}
+
+.js .role-native {
+    display: none;
+}
 
 .role-card {
     padding: 14px 16px;
-    border: 2px solid var(--border); border-radius: 12px;
-    background: #fff; color: var(--navy);
-    font: inherit; text-align: right; cursor: pointer;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    text-align: right;
+    cursor: pointer;
     transition: border-color .2s, background .2s, box-shadow .2s;
 }
-.role-card strong { display: block; margin-bottom: 4px; font-size: 15px; }
-.role-card span { color: var(--muted); font-size: 12.5px; line-height: 1.7; }
-.role-card:hover { border-color: #c9d3cb; }
-.role-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.role-card strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.role-card span {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.role-card:hover {
+    border-color: #c9d3cb;
+}
+
+.role-card:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+}
+
 .role-card[aria-checked="true"] {
-    border-color: var(--green); background: #f3f9f2;
+    border-color: var(--green);
+    background: #f3f9f2;
     box-shadow: 0 0 0 4px rgba(163, 204, 161, .25);
 }
 
@@ -197,29 +343,74 @@
    PASSWORD STRENGTH
 ===================================================== */
 
-.strength { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
-.strength span { flex: 1; height: 5px; border-radius: 5px; background: #e6ebe8; transition: background .25s; }
-.strength em { min-width: 44px; color: var(--muted); font-size: 12px; font-style: normal; }
-.strength[data-score="1"] span:nth-child(-n+1) { background: #e5534b; }
-.strength[data-score="2"] span:nth-child(-n+2) { background: #f0a440; }
-.strength[data-score="3"] span:nth-child(-n+3) { background: #b5cf6b; }
-.strength[data-score="4"] span:nth-child(-n+4) { background: var(--green); }
+.strength {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.strength span {
+    flex: 1;
+    height: 5px;
+    border-radius: 5px;
+    background: #e6ebe8;
+    transition: background .25s;
+}
+
+.strength em {
+    min-width: 44px;
+    color: var(--muted);
+    font-size: 12px;
+    font-style: normal;
+}
+
+.strength[data-score="1"] span:nth-child(-n+1) {
+    background: #e5534b;
+}
+
+.strength[data-score="2"] span:nth-child(-n+2) {
+    background: #f0a440;
+}
+
+.strength[data-score="3"] span:nth-child(-n+3) {
+    background: #b5cf6b;
+}
+
+.strength[data-score="4"] span:nth-child(-n+4) {
+    background: var(--green);
+}
 
 /* =====================================================
    ROUTE PROGRESS
 ===================================================== */
 
-.stop circle, .stop text { transition: opacity .4s; }
+.stop circle,
+.stop text {
+    transition: opacity .4s;
+}
+
 .js .route-panel .stop:not(.reached) circle,
-.js .route-panel .stop:not(.reached) text { opacity: .35; }
+.js .route-panel .stop:not(.reached) text {
+    opacity: .35;
+}
 
 .stop.current circle:nth-of-type(2) {
-    transform-box: fill-box; transform-origin: center;
+    transform-box: fill-box;
+    transform-origin: center;
     animation: ring 1.8s ease-out infinite;
 }
+
 @keyframes ring {
-    from { transform: scale(1);   opacity: .7; }
-    to   { transform: scale(1.8); opacity: 0; }
+    from {
+        transform: scale(1);
+        opacity: .7;
+    }
+
+    to {
+        transform: scale(1.8);
+        opacity: 0;
+    }
 }
 
 /* =====================================================
@@ -227,27 +418,83 @@
 ===================================================== */
 
 .welcome {
-    min-height: 100vh; display: grid; place-content: center;
-    justify-items: center; gap: 14px; padding: 24px; text-align: center;
-}
-.welcome h1 { margin: 8px 0 0; font-size: 26px; }
-.welcome p { margin: 0; color: var(--muted); line-height: 1.9; }
-.welcome-check { width: 84px; height: 84px; }
-.welcome-check circle, .welcome-check path {
-    stroke-dasharray: 1; stroke-dashoffset: 1;
-    animation: draw-route .8s ease forwards;
-}
-.welcome-check path { animation-delay: .5s; }
-.welcome-btn {
-    display: inline-block; width: auto; margin-top: 8px; padding: 0 28px;
-    line-height: 50px; text-decoration: none; text-align: center;
+    min-height: 100vh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
 }
 
+.welcome h1 {
+    margin: 8px 0 0;
+    font-size: 26px;
+}
+
+.welcome p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+.welcome-check {
+    width: 84px;
+    height: 84px;
+}
+
+.welcome-check circle,
+.welcome-check path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-route .8s ease forwards;
+}
+
+.welcome-check path {
+    animation-delay: .5s;
+}
+
+.welcome-btn {
+    display: inline-block;
+    width: auto;
+    margin-top: 8px;
+    padding: 0 28px;
+    line-height: 50px;
+    text-decoration: none;
+    text-align: center;
+}
+
+/* =====================================================
+   FONT - VAZIRMATN
+===================================================== */
+
+.login-page,
+.login-page * {
+    font-family: var(--font);
+}
+
+.welcome,
+.welcome * {
+    font-family: var(--font);
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
 @media (prefers-reduced-motion: reduce) {
-    .js .step.active, .field.shake, .stop.current circle:nth-of-type(2),
-    .welcome-check circle, .welcome-check path { animation: none; stroke-dashoffset: 0; }
+    .js .step.active,
+    .field.shake,
+    .stop.current circle:nth-of-type(2),
+    .welcome-check circle,
+    .welcome-check path {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
 }
 
 @media (max-width: 480px) {
-    .role-cards { grid-template-columns: 1fr; }
+    .role-cards {
+        grid-template-columns: 1fr;
+    }
 }
