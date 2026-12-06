@@ -11,6 +11,7 @@ from django.urls import reverse_lazy
 from django.contrib import messages
 from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, TemplateView
+from django.views.decorators.http import require_POST
 from django.db.models import Sum
 from accounts.forms import *
 from tracking.models import *
@@ -91,13 +92,23 @@ def editProfile(request):
     return render(request, 'accounts/profile_edit.html', {'form': form})
 
 
-class ChangePasswordView(PasswordChangeView , SuccessMessageMixin):
+@require_POST
+def remove_profile_img(request):
+    user = request.user
+    if user.profile_img:
+        user.profile_img.delete(save=True)  # فایل رو از دیسک پاک می‌کنه و مدل رو ذخیره می‌کنه
+        messages.success(request, 'تصویر پروفایل حذف شد.')
+    return redirect('accounts:editProfile')
+
+
+class ChangePasswordView(PasswordChangeView, SuccessMessageMixin):
     form_class = PasswordChangeForm
     template_name = 'accounts/password_change.html'
     success_url = reverse_lazy('accounts:profile')
     success_message = "رمز عبور شما با موفقیت تغییر کرد."
 
 
+@method_decorator(login_not_required, name='dispatch')
 class CustomPasswordResetView(auth_views.PasswordResetView):
     form_class = CustomPasswordResetForm
     template_name = "accounts/password_reset_form.html"
@@ -106,20 +117,25 @@ class CustomPasswordResetView(auth_views.PasswordResetView):
     subject_template_name = "accounts/password_reset_subject.txt"
     success_url = reverse_lazy("accounts:password_reset_done")
 
+
+@method_decorator(login_not_required, name='dispatch')
 class CustomPasswordResetDoneView(auth_views.PasswordResetDoneView):
     template_name = "accounts/password_reset_done.html"
 
 
+@method_decorator(login_not_required, name='dispatch')
 class CustomPasswordResetConfirmView(auth_views.PasswordResetConfirmView):
     form_class = CustomSetPasswordForm
     template_name = "accounts/password_reset_confirm.html"
     success_url = reverse_lazy("accounts:password_reset_complete")
 
 
+@method_decorator(login_not_required, name='dispatch')
 class CustomPasswordResetCompleteView(auth_views.PasswordResetCompleteView):
     template_name = "accounts/password_reset_complete.html"
 
 
+"""
 def car_info(request):
     car = Car.objects.filter(user_id=request.user.id).first()
     return render(request, 'accounts/car_info.html',
@@ -159,3 +175,4 @@ def car_info_edit(request, car_id):
         form = CarEditForm(instance=car)
     return render(request, 'accounts/car_info_edit.html',
                   context={'form': form})
+"""

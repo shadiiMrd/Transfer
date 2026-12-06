@@ -27,20 +27,19 @@ INSTALLED_APPS = [
     'axes',
     'accounts.apps.AcountsConfig',
     'tracking.apps.TrackingConfig',
-    'ticket.apps.TicketConfig'
+    'ticket.apps.TicketConfig',
+    'vehicles.apps.VehiclesConfig',
 ]
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
     'axes.middleware.AxesMiddleware',
-    'django.contrib.auth.middleware.LoginRequiredMiddleware'
 ]
 
 ROOT_URLCONF = 'Transfer.urls'
@@ -85,6 +84,7 @@ AUTHENTICATION_BACKENDS = [
 
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_USERNAME_FORM_FIELD = 'username'
 AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = 'accounts/lockout.html'

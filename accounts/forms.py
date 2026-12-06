@@ -234,7 +234,7 @@ class CustomSetPasswordForm(SetPasswordForm):
                 "autocomplete": "new-password",
             })
 
-
+"""
 class AddCarForm(forms.Form):
     name = forms.CharField(max_length=100, label='نوع ماشین')
     color = forms.CharField(max_length=100, label='رنگ')
@@ -258,3 +258,5 @@ class CarEditForm(forms.ModelForm):
             'pelak_4': 'کد استان',
 
         }
+"""
+

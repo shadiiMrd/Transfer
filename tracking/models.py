@@ -2,27 +2,7 @@ from django.db import models
 from accounts.models import User
 from django_jalali.db import models as jmodels
 from geopy.geocoders import Nominatim
-
-
-class Car(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-
-    name = models.CharField(max_length=100)
-    color = models.CharField(max_length=100)
-
-    pelak_1 = models.PositiveSmallIntegerField()
-    pelak_2 = models.CharField(max_length=2)
-    pelak_3 = models.PositiveSmallIntegerField()
-    pelak_4 = models.PositiveSmallIntegerField()
-
-    is_active = models.BooleanField(default=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.user.first_name} {self.user.last_name} - {self.name}"
-
+from vehicles.models import Car
 
 class Travel(models.Model):
     TRAVEL_STATUS = (
@@ -70,7 +50,6 @@ class Travel(models.Model):
 
     def get_persian_created_at(self):
         return self.created_at.strftime("%Y/%m/%d")
-
 
     def get_persian_created_at_time(self):
         return self.created_at.strftime('%Y/%m/%d %H:%M')

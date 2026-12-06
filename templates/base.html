@@ -57,7 +57,7 @@
             <ul class="sub-menu">
                 <li><a href="{% url 'accounts:profile' %}">پروفایل</a></li>
                 {% if request.user.is_admin or request.user.is_driver %}
-                    <li><a href="{% url 'accounts:car_info' %}">اطلاعات ماشین</a></li>
+                    <li><a href="{% url 'vehicles:add_car' %}">اطلاعات ماشین</a></li>
                 {% endif %}
                 <li><a href="#">گزارش‌ها</a></li>
             </ul>
