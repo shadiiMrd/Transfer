@@ -235,15 +235,6 @@ class CustomSetPasswordForm(SetPasswordForm):
             })
 
 """
-class AddCarForm(forms.Form):
-    name = forms.CharField(max_length=100, label='نوع ماشین')
-    color = forms.CharField(max_length=100, label='رنگ')
-    pelak_1 = forms.IntegerField(label='دو رقن اول')
-    pelak_2 = forms.CharField(max_length=5, label='حروف پلاک')
-    pelak_3 = forms.IntegerField(label='سه رقم دوم')
-    pelak_4 = forms.IntegerField(label='کد استان')
-
-
 class CarEditForm(forms.ModelForm):
     class Meta:
         model = Car

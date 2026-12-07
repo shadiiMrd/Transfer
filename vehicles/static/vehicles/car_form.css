@@ -94,6 +94,22 @@
     font-size: 13px;
 }
 
+/* ===== چک‌باکس ===== */
+.form-check label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.form-check input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    accent-color: #A3CCA1;
+    cursor: pointer;
+}
+
 /* ===== خطاها ===== */
 .field-error {
     color: #dc3545;

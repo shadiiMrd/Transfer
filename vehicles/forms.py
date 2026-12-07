@@ -27,3 +27,9 @@ class AddCarForm(forms.ModelForm):
     def clean_plate_letter(self):
         letter = self.cleaned_data['plate_letter'].strip()
         return letter.replace('ي', 'ی').replace('ك', 'ک')
+
+
+class EditCarForm(AddCarForm):
+    class Meta(AddCarForm.Meta):
+        fields = AddCarForm.Meta.fields + ['is_active']
+        labels = {**AddCarForm.Meta.labels, 'is_active': 'ماشین فعال است'}

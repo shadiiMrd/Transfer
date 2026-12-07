@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}اطلاعات ماشین{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'vehicles/car_info.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="content">
+    <div class="car-info-container">
+        <div class="car-profile">
+
+            <div class="car-avatar">🚗</div>
+
+            {% if car %}
+                <div class="car-name">{{ car.name }}</div>
+
+                <div class="car-details">
+                    <div class="detail-row">
+                        <div class="detail-label">رنگ</div>
+                        <div class="detail-value">
+                            {{ car.color }}
+                            {% if car.color_hex %}
+                                <span class="color-dot" style="background: {{ car.color_hex }};"></span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">وضعیت</div>
+                        <div class="detail-value">
+                            <span class="status-badge {% if car.is_active %}active{% else %}inactive{% endif %}">
+                                {% if car.is_active %}✅ فعال{% else %}❌ غیرفعال{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- پلاک -->
+                <div class="plate-section">
+                    <div class="detail-label">پلاک</div>
+                    <div class="plate-view">
+                        <div class="plate-blue">
+                            <span class="flag"></span>
+                            <span>ایران</span>
+                        </div>
+                        <div class="plate-numbers">
+                            <span class="plate-num">{{ car.plate_part1 }}</span>
+                            <span class="plate-letter">{{ car.plate_letter }}</span>
+                            <span class="plate-num">{{ car.plate_part3 }}</span>
+                        </div>
+                        <div class="plate-iran-code">
+                            <small>ایران</small>
+                            <strong>{{ car.plate_iran }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="edit-section">
+                    <a href="{% url 'vehicles:car_edit' %}" class="btn-edit">
+                        ✏️ ویرایش اطلاعات
+                    </a>
+                </div>
+
+            {% else %}
+                <div class="car-name">اطلاعاتی ثبت نشده</div>
+                <div class="edit-section">
+                    <a href="{% url 'vehicles:car-add' %}" class="btn-edit">
+                        ➕ افزودن اطلاعات
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

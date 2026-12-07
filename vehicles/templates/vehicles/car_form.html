@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"ثبت اطلاعات خودرو" }}{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'vehicles/car_form.css' %}">
+{% endblock %}
+
+{% block body %}
+
+<div class="form-container">
+
+    <div class="form-header">
+        <div class="car-icon">🚙</div>
+        <h2>{{ title|default:"ثبت اطلاعات خودرو" }}</h2>
+        <p>لطفاً اطلاعات خودروی خود را وارد کنید.</p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- نوع ماشین -->
+        <div class="form-group {% if form.name.errors %}has-error{% endif %}">
+            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="field-error">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- رنگ -->
+        <div class="form-group {% if form.color.errors %}has-error{% endif %}">
+            <label for="{{ form.color.id_for_label }}">{{ form.color.label }}</label>
+            {{ form.color }}
+            {% if form.color.errors %}
+                <div class="field-error">{{ form.color.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- پلاک -->
+        <div class="form-group">
+            <label>پلاک خودرو</label>
+
+            <div class="plate-box">
+                <div class="plate-blue">
+                    <span class="flag"></span>
+                    <span>ایران</span>
+                </div>
+
+                <div class="plate-fields">
+                    <div class="plate-part">
+                        <label for="{{ form.plate_part1.id_for_label }}">دو رقم</label>
+                        {{ form.plate_part1 }}
+                    </div>
+
+                    <div class="plate-part plate-letter-part">
+                        <label for="{{ form.plate_letter.id_for_label }}">حرف</label>
+                        {{ form.plate_letter }}
+                    </div>
+
+                    <div class="plate-part">
+                        <label for="{{ form.plate_part3.id_for_label }}">سه رقم</label>
+                        {{ form.plate_part3 }}
+                    </div>
+
+                    <div class="plate-part plate-iran-part">
+                        <label for="{{ form.plate_iran.id_for_label }}">کد ایران</label>
+                        {{ form.plate_iran }}
+                    </div>
+                </div>
+            </div>
+
+            {% if form.plate_part1.errors %}
+                <div class="field-error">دو رقم اول: {{ form.plate_part1.errors|striptags }}</div>
+            {% endif %}
+            {% if form.plate_letter.errors %}
+                <div class="field-error">حرف پلاک: {{ form.plate_letter.errors|striptags }}</div>
+            {% endif %}
+            {% if form.plate_part3.errors %}
+                <div class="field-error">سه رقم: {{ form.plate_part3.errors|striptags }}</div>
+            {% endif %}
+            {% if form.plate_iran.errors %}
+                <div class="field-error">کد ایران: {{ form.plate_iran.errors|striptags }}</div>
+            {% endif %}
+        </div>
+
+        <!-- وضعیت (فقط در ویرایش) -->
+        {% if form.is_active %}
+            <div class="form-group form-check">
+                <label for="{{ form.is_active.id_for_label }}">
+                    {{ form.is_active }}
+                    {{ form.is_active.label }}
+                </label>
+            </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                {{ submit_text|default:"➕ ثبت خودرو" }}
+            </button>
+
+            <a href="{% url 'vehicles:car_info' %}" class="btn-cancel">
+                انصراف
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
