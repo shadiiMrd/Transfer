@@ -1,7 +1,32 @@
-from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 
 from accounts.models import User
+
+PLATE_LETTERS = [
+    ('الف', 'الف'), ('ب', 'ب'), ('پ', 'پ'), ('ت', 'ت'), ('ث', 'ث'),
+    ('ج', 'ج'), ('چ', 'چ'), ('ح', 'ح'), ('خ', 'خ'), ('د', 'د'),
+    ('ذ', 'ذ'), ('ر', 'ر'), ('ز', 'ز'), ('ژ', 'ژ'), ('س', 'س'),
+    ('ش', 'ش'), ('ص', 'ص'), ('ض', 'ض'), ('ط', 'ط'), ('ظ', 'ظ'),
+    ('ع', 'ع'), ('غ', 'غ'), ('ف', 'ف'), ('ق', 'ق'), ('ک', 'ک'),
+    ('گ', 'گ'), ('ل', 'ل'), ('م', 'م'), ('ن', 'ن'), ('و', 'و'),
+    ('ه', 'ه'), ('ی', 'ی'),
+]
+
+COLOR_MAP = {
+    'سفید': '#ffffff',
+    'مشکی': '#111111',
+    'نقره‌ای': '#c0c0c0',
+    'نقرهای': '#c0c0c0',
+    'خاکستری': '#808080',
+    'قرمز': '#d32f2f',
+    'آبی': '#1976d2',
+    'سبز': '#388e3c',
+    'زرد': '#fbc02d',
+    'نارنجی': '#f57c00',
+    'قهوه‌ای': '#6d4c41',
+    'بژ': '#d7c4a3',
+}
 
 
 class Car(models.Model):
@@ -14,11 +39,8 @@ class Car(models.Model):
         'دو رقم اول',
         validators=[MinValueValidator(10), MaxValueValidator(99)],
     )
-    plate_letter = models.CharField(
-        'حرف',
-        max_length=2,
-        validators=[RegexValidator(r'^[آ-ی]{1,2}$', 'فقط حروف فارسی')],
-    )
+    plate_letter = models.CharField('حرف',
+                                    max_length=3, choices=PLATE_LETTERS, )
     plate_part3 = models.PositiveSmallIntegerField(
         'سه رقم',
         validators=[MinValueValidator(100), MaxValueValidator(999)],
@@ -49,3 +71,7 @@ class Car(models.Model):
     @property
     def plate(self):
         return f"{self.plate_part1} {self.plate_letter} {self.plate_part3} - ایران {self.plate_iran}"
+
+    @property
+    def color_hex(self):
+        return COLOR_MAP.get(self.color.strip())

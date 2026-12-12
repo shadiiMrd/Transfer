@@ -1,301 +1,357 @@
 {% extends 'base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'tracking/request.css' %}">
+{% endblock %}
 
 {% block body %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css"/>
 
-<!-- CSRF Token -->
-<input type="hidden" id="csrf_token" value="{{ csrf_token }}">
+<div class="travel-page">
+  <h2>ثبت درخواست سفر</h2>
 
-<!-- Map -->
-<div id="map" style="height: 500px;"></div>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
 
-<!-- Control Panel -->
-<div class="map-control-panel">
+  <!-- ناحیه‌ی خطا: بالای صفحه -->
+  <div id="error-banner" class="error-banner" role="alert" {% if not form.errors %}hidden{% endif %}>
+    <strong>لطفاً موارد زیر را اصلاح کنید:</strong>
+    <ul id="error-list">
+      {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+      {% if form.start_lat.errors or form.start_lng.errors or form.end_lat.errors or form.end_lng.errors %}
+        <li>مبدا و مقصد را روی نقشه انتخاب کنید.</li>
+      {% endif %}
+      {% for e in form.scheduled_at.errors %}<li>زمان درخواستی حرکت: {{ e }}</li>{% endfor %}
+      {% for field in form.visible_fields %}
+        {% for e in field.errors %}<li>{{ field.label }}: {{ e }}</li>{% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
 
-    <!-- Start City -->
-    <label>شهر مبدا</label>
-    <select id="start-city"></select>
+  <p id="map-hint" class="map-hint"></p>
 
-    <!-- Start Address Search -->
-    <label>جستجوی آدرس مبدا</label>
-    <input type="text" id="start-search" placeholder="مثال: خیابان آزادی">
-    <div id="start-results" class="results-box"></div>
+  <div class="map-wrap">
+    <div id="map"></div>
 
-    <!-- End City -->
-    <label>شهر مقصد</label>
-    <select id="end-city"></select>
+    <!-- پنل جستجوی کوچک روی نقشه -->
+    <div class="map-panel">
+      <div class="seg">
+        <button type="button" class="seg-btn active" data-kind="start">مبدا</button>
+        <button type="button" class="seg-btn" data-kind="end">مقصد</button>
+      </div>
 
-    <!-- End Address Search -->
-    <label>جستجوی آدرس مقصد</label>
-    <input type="text" id="end-search" placeholder="مثال: میدان ولیعصر">
-    <div id="end-results" class="results-box"></div>
+      <div class="panel-section" data-kind="start">
+        <label for="start-city">شهر مبدا</label>
+        <select id="start-city">
+          <option value="">انتخاب شهر</option>
+          {% for key, city in cities.items %}
+            <option value="{{ key }}" data-lat="{{ city.lat|unlocalize }}" data-lng="{{ city.lng|unlocalize }}">{{ city.name }}</option>
+          {% endfor %}
+        </select>
 
-    <!-- Send Route Button -->
-    <button onclick="sendRoute()" class="primary-btn">ارسال</button>
+        <label for="start-search">آدرس مبدا</label>
+        <div class="inline-row">
+          <input type="text" id="start-search" autocomplete="off"
+                 placeholder="محله یا خیابان، یا کلیک روی نقشه">
+          <button type="button" id="start-search-btn" class="btn btn-secondary btn-small">جستجو</button>
+        </div>
+        <div id="start-results" class="results-box"></div>
+      </div>
 
-    <!-- Reset Button -->
-    <button onclick="resetAll()" class="secondary-btn">ریست</button>
+      <div class="panel-section" data-kind="end" hidden>
+        <label for="end-city">شهر مقصد</label>
+        <select id="end-city">
+          <option value="">انتخاب شهر</option>
+          {% for key, city in cities.items %}
+            <option value="{{ key }}" data-lat="{{ city.lat|unlocalize }}" data-lng="{{ city.lng|unlocalize }}">{{ city.name }}</option>
+          {% endfor %}
+        </select>
 
+        <label for="end-search">آدرس مقصد</label>
+        <div class="inline-row">
+          <input type="text" id="end-search" autocomplete="off"
+                 placeholder="محله یا خیابان، یا کلیک روی نقشه">
+          <button type="button" id="end-search-btn" class="btn btn-secondary btn-small">جستجو</button>
+        </div>
+        <div id="end-results" class="results-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="summary-row"><b>مبدا:</b> <span class="value" id="summary-start">انتخاب نشده</span></div>
+    <div class="summary-row"><b>مقصد:</b> <span class="value" id="summary-end">انتخاب نشده</span></div>
+  </div>
+
+  <div class="map-actions">
+    <button type="button" id="reset-btn" class="btn btn-secondary">پاک کردن انتخاب‌ها</button>
+  </div>
+
+  <!-- بقیه‌ی فیلدها -->
+  <form method="post" id="travel-form" class="form-card">
+    <h3>جزئیات سفر</h3>
+    {% csrf_token %}
+
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+    {% for field in form.visible_fields %}
+      <div class="form-group">
+        {{ field.label_tag }}
+        {{ field }}
+      </div>
+    {% endfor %}
+
+    <div class="form-group">
+      <label for="scheduled_display">{{ form.scheduled_at.label }}</label>
+      <div class="inline-row">
+        <input type="text" id="scheduled_display" readonly autocomplete="off"
+               placeholder="خالی بماند = سفر فوری">
+        <button type="button" id="clear-schedule" class="btn btn-secondary btn-small">پاک کردن زمان</button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">ثبت درخواست</button>
+  </form>
 </div>
 
-<!-- Leaflet CSS & JS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
 
 <script>
-/* ==============================
-   Initialize Map
-============================== */
-const map = L.map('map').setView([35.6892, 51.3890], 6);
+const GEOCODE_URL = "{% url 'tracking:geocode' %}";
+const REVERSE_URL = "{% url 'tracking:reverse' %}";
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap'
+/* ---------- خطاها (بالای صفحه) ---------- */
+const banner = document.getElementById('error-banner');
+
+function showErrors(list) {
+    const ul = document.getElementById('error-list');
+    ul.innerHTML = '';
+    list.forEach(function (msg) {
+        const li = document.createElement('li');
+        li.textContent = msg;
+        ul.appendChild(li);
+    });
+    banner.hidden = false;
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+if (!banner.hidden) {
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- نقشه ---------- */
+const map = L.map('map').setView([32.4279, 53.6880], 5);
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap',
+    referrerPolicy: 'origin'
 }).addTo(map);
 
-/* ==============================
-   Variables
-============================== */
-let startMarker = null;
-let endMarker = null;
-let routeLine = null;
-let driverMarker = null;
-let socket = null;
+const points = {
+    start: { marker: null, label: 'مبدا' },
+    end:   { marker: null, label: 'مقصد' }
+};
+const hint = document.getElementById('map-hint');
+let activeKind = 'start';
 
-/* ==============================
-   WebSocket for driver tracking
-============================== */
-const travelId = "{{ travel.id|default:'' }}";
-
-if (travelId) {
-    socket = new WebSocket(
-        (window.location.protocol === "https:" ? "wss://" : "ws://") +
-        window.location.host +
-        "/ws/travel/" + travelId + "/"
-    );
-
-    socket.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        const latlng = [data.lat, data.lng];
-
-        if (!driverMarker) {
-            driverMarker = L.marker(latlng, {
-                icon: L.icon({
-                    iconUrl: "https://cdn-icons-png.flaticon.com/512/744/744465.png",
-                    iconSize: [40, 40]
-                })
-            }).addTo(map).bindPopup("راننده");
-        } else {
-            driverMarker.setLatLng(latlng);
-        }
-    };
-
-    socket.onclose = function() {
-        console.log("WebSocket disconnected");
-    };
-}
-
-/* ==============================
-   Cities
-============================== */
-const iranCities = [
-    {name: "تهران", lat: 35.6892, lon: 51.3890},
-    {name: "مشهد", lat: 36.2605, lon: 59.6168},
-    {name: "اصفهان", lat: 32.6546, lon: 51.6680},
-    {name: "شیراز", lat: 29.5918, lon: 52.5837},
-    {name: "تبریز", lat: 38.0962, lon: 46.2738}
-];
-
-function populateCities() {
-    const startSelect = document.getElementById("start-city");
-    const endSelect = document.getElementById("end-city");
-
-    startSelect.innerHTML = '<option value="">انتخاب شهر</option>';
-    endSelect.innerHTML = '<option value="">انتخاب شهر</option>';
-
-    iranCities.forEach(city => {
-        startSelect.innerHTML += `<option value="${city.name}" data-lat="${city.lat}" data-lon="${city.lon}">${city.name}</option>`;
-        endSelect.innerHTML += `<option value="${city.name}" data-lat="${city.lat}" data-lon="${city.lon}">${city.name}</option>`;
+function setActive(kind) {
+    activeKind = kind;
+    document.querySelectorAll('.seg-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.kind === kind);
+    });
+    document.querySelectorAll('.panel-section').forEach(function (s) {
+        s.hidden = s.dataset.kind !== kind;
     });
 }
-populateCities();
 
-function zoomToCity(selectId) {
-    const select = document.getElementById(selectId);
-    const option = select.options[select.selectedIndex];
-    if (!option.value) return;
+document.querySelectorAll('.seg-btn').forEach(function (b) {
+    b.addEventListener('click', function () { setActive(b.dataset.kind); });
+});
 
-    const lat = option.getAttribute("data-lat");
-    const lon = option.getAttribute("data-lon");
+function updateHint() {
+    if (!points.start.marker) {
+        hint.textContent = 'مبدا را انتخاب کنید (کلیک روی نقشه یا جستجوی آدرس)';
+    } else if (!points.end.marker) {
+        hint.textContent = 'حالا مقصد را انتخاب کنید';
+    } else {
+        hint.textContent = 'مبدا و مقصد انتخاب شد. برای اصلاح، مارکرها را بکشید';
+    }
+}
+updateHint();
 
-    map.setView([lat, lon], 12);
+function setCoords(kind, latlng) {
+    document.getElementById('id_' + kind + '_lat').value = latlng.lat.toFixed(6);
+    document.getElementById('id_' + kind + '_lng').value = latlng.lng.toFixed(6);
 }
 
-document.getElementById("start-city").addEventListener("change", () => zoomToCity("start-city"));
-document.getElementById("end-city").addEventListener("change", () => zoomToCity("end-city"));
+function showAddress(kind, text) {
+    document.getElementById(kind + '-search').value = text;
+    const s = document.getElementById('summary-' + kind);
+    s.textContent = text || 'انتخاب نشده';
+    s.classList.toggle('filled', !!text);
+}
 
-/* ==============================
-   Address Search
-============================== */
-async function fetchAddressSuggestions(query, city, resultBoxId, isStart) {
-    if (query.length < 3) {
-        document.getElementById(resultBoxId).style.display = "none";
+async function fillAddress(kind, latlng) {
+    showAddress(kind, 'در حال دریافت آدرس...');
+    try {
+        const res = await fetch(REVERSE_URL + '?lat=' + latlng.lat + '&lng=' + latlng.lng);
+        const data = await res.json();
+        showAddress(kind, data.address || '');
+    } catch (err) {
+        showAddress(kind, '');
+    }
+}
+
+function setPoint(kind, latlng, address) {
+    const p = points[kind];
+    if (p.marker) {
+        p.marker.setLatLng(latlng);
+    } else {
+        p.marker = L.marker(latlng, { draggable: true }).addTo(map).bindPopup(p.label);
+        p.marker.on('dragend', function () {
+            const pos = p.marker.getLatLng();
+            setCoords(kind, pos);
+            fillAddress(kind, pos);
+        });
+    }
+    setCoords(kind, latlng);
+    if (address) {
+        showAddress(kind, address);
+    } else {
+        fillAddress(kind, latlng);
+    }
+    if (kind === 'start' && !points.end.marker) {
+        setActive('end');
+    }
+    updateHint();
+}
+
+// کلیک روی نقشه، نقطه‌ی تب فعال (مبدا یا مقصد) را تعیین می‌کند
+map.on('click', function (e) {
+    setPoint(activeKind, e.latlng);
+});
+
+/* ---- انتخاب شهر ---- */
+function zoomToCity(kind) {
+    const select = document.getElementById(kind + '-city');
+    const option = select.options[select.selectedIndex];
+    if (!option.value) return;
+    map.setView([parseFloat(option.dataset.lat), parseFloat(option.dataset.lng)], 12);
+}
+
+/* ---- جستجوی آدرس ---- */
+async function searchAddress(kind) {
+    const input = document.getElementById(kind + '-search');
+    const box = document.getElementById(kind + '-results');
+    const city = document.getElementById(kind + '-city').value;
+    const q = input.value.trim();
+
+    if (!city) {
+        box.textContent = 'ابتدا شهر را انتخاب کنید';
+        return;
+    }
+    if (q.length < 3) {
+        box.textContent = 'حداقل ۳ حرف بنویسید';
         return;
     }
 
-    const csrfToken = document.getElementById("csrf_token").value;
-
-    const response = await fetch("{% url 'tracking:geocode' %}", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken
-        },
-        body: JSON.stringify({
-            query: query + " " + city
-        })
-    });
-
-    const results = await response.json();
-    const resultBox = document.getElementById(resultBoxId);
-    resultBox.innerHTML = "";
-    resultBox.style.display = "block";
-
-    results.slice(0, 5).forEach(result => {
-        const item = document.createElement("div");
-        item.className = "result-item";
-        item.innerText = result.display_name;
-
-        item.onclick = function () {
-            const latlng = [parseFloat(result.lat), parseFloat(result.lon)];
-            if (isStart) {
-                if (startMarker) map.removeLayer(startMarker);
-                startMarker = L.marker(latlng, {draggable: true})
-                    .addTo(map)
-                    .bindPopup("مبدا")
-                    .openPopup();
-            } else {
-                if (endMarker) map.removeLayer(endMarker);
-                endMarker = L.marker(latlng, {draggable: true})
-                    .addTo(map)
-                    .bindPopup("مقصد")
-                    .openPopup();
-            }
-            map.setView(latlng, 15);
-            resultBox.style.display = "none";
-        };
-
-        resultBox.appendChild(item);
-    });
-}
-
-function attachSearch(inputId, cityId, resultBoxId, isStart) {
-    const input = document.getElementById(inputId);
-
-    input.addEventListener("input", function () {
-        const city = document.getElementById(cityId).value;
-        if (!city) return;
-        fetchAddressSuggestions(this.value, city, resultBoxId, isStart);
-    });
-}
-
-attachSearch("start-search", "start-city", "start-results", true);
-attachSearch("end-search", "end-city", "end-results", false);
-
-/* ==============================
-   Draw Route
-============================== */
-async function drawRoute(start, end) {
-    if (routeLine) map.removeLayer(routeLine);
-
-    const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`;
-
+    box.textContent = 'در حال جستجو...';
     try {
-        const response = await fetch(url);
-        const data = await response.json();
-
-        if (data.routes && data.routes.length > 0) {
-            routeLine = L.geoJSON(data.routes[0].geometry).addTo(map);
-            map.fitBounds(routeLine.getBounds());
-        }
-    } catch (error) {
-        console.error("Routing error:", error);
+        const res = await fetch(
+            GEOCODE_URL + '?q=' + encodeURIComponent(q) + '&city=' + encodeURIComponent(city)
+        );
+        const data = await res.json();
+        showResults(kind, data.results, box);
+    } catch (err) {
+        box.textContent = 'خطا در جستجو';
     }
 }
 
-/* ==============================
-   Map Click Selection
-============================== */
-map.on("click", function (e) {
-    if (!startMarker) {
-        startMarker = L.marker(e.latlng, { draggable: true })
-            .addTo(map).bindPopup("مبدا").openPopup();
-    } else if (!endMarker) {
-        endMarker = L.marker(e.latlng, { draggable: true })
-            .addTo(map).bindPopup("مقصد").openPopup();
-    } else {
-        resetAll();
-        startMarker = L.marker(e.latlng, { draggable: true })
-            .addTo(map).bindPopup("مبدا").openPopup();
+function showResults(kind, results, box) {
+    box.innerHTML = '';
+    if (!results.length) {
+        box.textContent = 'نتیجه‌ای پیدا نشد';
+        return;
+    }
+    results.forEach(function (r) {
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.textContent = r.address;
+        item.addEventListener('click', function () {
+            const latlng = L.latLng(r.lat, r.lng);
+            setPoint(kind, latlng, r.address);
+            map.setView(latlng, 15);
+            box.innerHTML = '';
+        });
+        box.appendChild(item);
+    });
+}
+
+['start', 'end'].forEach(function (kind) {
+    document.getElementById(kind + '-city')
+        .addEventListener('change', function () { zoomToCity(kind); });
+    document.getElementById(kind + '-search-btn')
+        .addEventListener('click', function () { searchAddress(kind); });
+    document.getElementById(kind + '-search')
+        .addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchAddress(kind);
+            }
+        });
+});
+
+/* ---- ریست و بررسی هنگام ارسال ---- */
+document.getElementById('reset-btn').addEventListener('click', function () {
+    ['start', 'end'].forEach(function (kind) {
+        if (points[kind].marker) map.removeLayer(points[kind].marker);
+        points[kind].marker = null;
+        document.getElementById('id_' + kind + '_lat').value = '';
+        document.getElementById('id_' + kind + '_lng').value = '';
+        document.getElementById(kind + '-results').innerHTML = '';
+        showAddress(kind, '');
+    });
+    setActive('start');
+    updateHint();
+});
+
+document.getElementById('travel-form').addEventListener('submit', function (e) {
+    if (!points.start.marker || !points.end.marker) {
+        e.preventDefault();
+        showErrors(['مبدا و مقصد را روی نقشه انتخاب کنید.']);
     }
 });
 
-/* ==============================
-   Reset Map
-============================== */
-function resetAll() {
-    if (startMarker) map.removeLayer(startMarker);
-    if (endMarker) map.removeLayer(endMarker);
-    if (routeLine) map.removeLayer(routeLine);
-    if (driverMarker) map.removeLayer(driverMarker);
-
-    startMarker = null;
-    endMarker = null;
-    routeLine = null;
-    driverMarker = null;
-
-    map.setView([35.6892, 51.3890], 6);
-}
-
-/* ==============================
-   Send Route
-============================== */
-function sendRoute() {
-    if (!startMarker || !endMarker) {
-        alert("لطفا مبدا و مقصد را انتخاب کنید");
-        return;
+/* ---------- تقویم شمسی ---------- */
+$('#scheduled_display').persianDatepicker({
+    format: 'YYYY/MM/DD HH:mm',
+    initialValue: false,
+    timePicker: {
+        enabled: true,
+        second: { enabled: false }
+    },
+    altField: '#id_scheduled_at',
+    altFormat: 'unix',
+    altFieldFormatter: function (unix) {
+        const d = new Date(unix);
+        const p = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+               'T' + p(d.getHours()) + ':' + p(d.getMinutes());
     }
+});
 
-    const start = startMarker.getLatLng();
-    const end = endMarker.getLatLng();
-
-    drawRoute(start, end);
-
-    const csrfToken = document.getElementById("csrf_token").value;
-
-    fetch("{% url 'tracking:send_request' %}", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken
-        },
-        body: JSON.stringify({
-            start: {lat: start.lat, lng: start.lng},
-            end: {lat: end.lat, lng: end.lng}
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert("درخواست سفر با موفقیت ارسال شد!");
-            window.location.href = data.redirect;
-        } else {
-            alert("خطا در ارسال درخواست: " + (data.error || "مشکل نامشخص"));
-        }
-    })
-    .catch(error => {
-        console.error("Error:", error);
-        alert("ارسال درخواست با خطا مواجه شد.");
-    });
-}
+$('#clear-schedule').on('click', function () {
+    $('#scheduled_display').val('');
+    $('#id_scheduled_at').val('');
+});
 </script>
-
 {% endblock %}

@@ -1,100 +1,103 @@
+import jdatetime
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ValidationError
 from django.db import models
 from accounts.models import User
-from django_jalali.db import models as jmodels
-from geopy.geocoders import Nominatim
+from django.utils import timezone
 from vehicles.models import Car
 
+LAT_VALIDATORS = [MinValueValidator(-90), MaxValueValidator(90)]
+LNG_VALIDATORS = [MinValueValidator(-180), MaxValueValidator(180)]
+
+
 class Travel(models.Model):
-    TRAVEL_STATUS = (
-        ('در انتضار تایید', 'در انتضار تایید'),
-        ('تایید شد', 'تایید شد'),
-        ('در حال حرکت', 'در حال حرکت'),
-        ('رسیدن به مقصد', 'رسیدن به مقصد'),
-        ('کنسل', 'کنسل'),
-    )
+    class Status(models.TextChoices):
+        PENDING = "pending", "در انتظار تایید"
+        ACCEPTED = "accepted", "تایید شد"
+        IN_PROGRESS = "in_progress", "در حال حرکت"
+        COMPLETED = "completed", "رسیده به مقصد"
+        CANCELED = "canceled", "لغو شده"
+
     # مسافر
-    user = models.ForeignKey(
+    passenger = models.ForeignKey(
         User,
-        on_delete=models.CASCADE,
-        related_name="user_routes"
-    )
+        on_delete=models.PROTECT,
+        related_name="passenger_travels", verbose_name="مسافر", )
 
     # راننده (بعداً ست می‌شود)
     driver = models.ForeignKey(
-        User,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="driver_routes"
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="driver_travels", limit_choices_to={"is_driver": True},
+        verbose_name="راننده",
     )
-    car = models.ForeignKey(Car, on_delete=models.CASCADE, blank=True, null=True)
+    car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True, blank=True,
+                            related_name="travels", verbose_name="خودرو", )
+    start_lat = models.FloatField(validators=LAT_VALIDATORS)
+    start_lng = models.FloatField(validators=LNG_VALIDATORS)
+    end_lat = models.FloatField(validators=LAT_VALIDATORS)
+    end_lng = models.FloatField(validators=LNG_VALIDATORS)
+    start_address = models.CharField("مبدا", max_length=500, blank=True)
+    end_address = models.CharField("مقصد", max_length=500, blank=True)
 
-    start_lat = models.FloatField()
-    start_lng = models.FloatField()
-    end_lat = models.FloatField()
-    end_lng = models.FloatField()
+    status = models.CharField("وضعیت", max_length=20, choices=Status.choices,
+                              default=Status.PENDING, db_index=True, )
+    seats = models.PositiveSmallIntegerField("تعداد مسافر", default=1,
+                                             validators=[MinValueValidator(1), MaxValueValidator(4)], )
+    cancel_reason = models.CharField("دلیل لغو", max_length=200, blank=True)
+    description = models.CharField("توضیحات", max_length=300, blank=True)
 
-    status = models.CharField(
-        max_length=20,
-        choices=TRAVEL_STATUS,
-        default=TRAVEL_STATUS[0][0]
-    )
+    scheduled_at = models.DateTimeField("زمان درخواستی حرکت", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    canceled_at = models.DateTimeField(null=True, blank=True)
 
-    created_at = jmodels.jDateTimeField(auto_now_add=True)
-
-    start_time = jmodels.jDateTimeField(blank=True, null=True)
-    end_time = jmodels.jDateTimeField(blank=True, null=True)
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                name='one_active_travel_per_drive',
+                fields=['driver'],
+                condition=models.Q(status='in_progress'),
+            ),
+        ]
 
     def __str__(self):
-        return f"Route #{self.id} - {self.status}"
+        return f"سفر #{self.pk} - {self.get_status_display()}"
 
-    def get_persian_created_at(self):
-        return self.created_at.strftime("%Y/%m/%d")
+    def to_jalali(value, with_time=False):
+        if not value:
+            return "—"
+        value = timezone.localtime(value)
+        fmt = "%Y/%m/%d %H:%M" if with_time else "%Y/%m/%d"
+        return jdatetime.datetime.fromgregorian(datetime=value).strftime(fmt)
 
-    def get_persian_created_at_time(self):
-        return self.created_at.strftime('%Y/%m/%d %H:%M')
+    def clean(self):
+        super().clean()
+        if self.driver_id and self.driver_id == self.passenger_id:
+            raise ValidationError("راننده و مسافر نمی‌توانند یک نفر باشند.")
 
-    def get_persian_start_date(self):
-        return self.start_time.strftime('%Y/%m/%d')
-
-    def get_persian_start_date_time(self):
-        return self.start_time.strftime('%Y/%m/%d %H:%M')
-
-    def get_persian_end_date(self):
-        return self.end_time.strftime('%Y/%m/%d')
-
-    def get_persian_end_date_time(self):
-        return self.end_time.strftime('%Y/%m/%d %H:%M')
-
-    def get_start_address(self):
-        try:
-            geolocator = Nominatim(user_agent="tracking")
-            location = geolocator.reverse((self.start_lat, self.start_lng))
-            return location.address if location else 'آدرس نامشخص'
-        except Exception:
-            return 'آدرس نامشخص'
-
-    def get_end_address(self):
-        try:
-            geolocator = Nominatim(user_agent="tracking")
-            location = geolocator.reverse((self.end_lat, self.end_lng))
-            return location.address if location else 'آدرس نامشخص'
-        except Exception:
-            return 'آدرس نامشخص'
+        start = (self.start_lat, self.start_lng)
+        end = (self.end_lat, self.end_lng)
+        if None not in start and start == end:
+            raise ValidationError("مبدا و مقصد نمی‌توانند یکی باشند.")
 
 
 class TravelLocation(models.Model):
-    route = models.ForeignKey(
-        Travel,
-        on_delete=models.CASCADE,
-        related_name="locations"
+    travel = models.ForeignKey(
+        Travel, on_delete=models.CASCADE, related_name="locations",
     )
 
-    lat = models.FloatField()
-    lng = models.FloatField()
+    lat = models.FloatField(validators=LAT_VALIDATORS)
+    lng = models.FloatField(validators=LNG_VALIDATORS)
 
     created_at = models.DateTimeField(auto_now_add=True)
     update_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [models.Index(fields=["travel", "created_at"])]
+
     def __str__(self):
-        return f"Route {self.route.id} Location"
+        return f"موقعیت سفر #{self.travel_id}"
