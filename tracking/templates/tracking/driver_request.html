@@ -1,196 +1,43 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% load static %}
-
-{% block title %}
-    لیست درخواست ها
-{% endblock %}
 
 {% block css %}
     <link rel="stylesheet" href="{% static 'tracking/driver_request.css' %}">
 {% endblock %}
-
 {% block body %}
+    <section class="requests" dir="rtl">
+        <h1>درخواست‌های سفر</h1>
 
-<div class="report-container">
+        <div class="requests-grid">
+            {% for travel in travels %}
+                <article class="request-card">
+                    <header class="card-head">
+                        <strong>{{ travel.passenger.first_name }} {{ travel.passenger.last_name }}</strong>
+                        <span class="seats">{{ travel.seats }} نفر</span>
+                    </header>
 
-    <div class="report-card">
+                    <div class="route">
+                        <p class="from">مبدا: {{ travel.start_address|default:"ثبت نشده" }}</p>
+                        <p class="to">مقصد: {{ travel.end_address|default:"ثبت نشده" }}</p>
+                    </div>
 
-        <div class="report-header">
-            <h3>لیست درخواست ها</h3>
+                    <p class="time">
+                        زمان حرکت:
+                        {% if travel.scheduled_at %}{{ travel.scheduled_jalali }}{% else %}در اولین فرصت{% endif %}
+                    </p>
 
-            <div class="trip-count">
-                تعداد کل:
-                {{ page_obj.paginator.count }}
-            </div>
-        </div>
-
-        <div class="table-wrapper">
-
-            <table class="report-table">
-
-                <thead>
-                <tr>
-                    <th>ردیف</th>
-                    <th>کاربر</th>
-                    <th>مبدا</th>
-                    <th>مقصد</th>
-                    <th>تاریخ و ساعت ایجاد</th>
-                    <th>وضعیت / عملیات</th>
-                </tr>
-                </thead>
-
-                <tbody>
-
-                {% for r in page_obj %}
-
-                    <tr>
-
-                        <td>{{ forloop.counter }}</td>
-
-                        <td>
-                            {{ r.user.first_name }}
-                            {{ r.user.last_name }}
-                        </td>
-
-                        <td>
-                            <div class="address">
-                                {{ r.get_start_address }}
-                            </div>
-                        </td>
-
-                        <td>
-                            <div class="address">
-                                {{ r.get_end_address }}
-                            </div>
-                        </td>
-
-                        <td>
-                            {{ r.get_persian_created_at_time    }}
-
-                        <td>
-
-                            {% if request.user.is_driver %}
-
-                                {% if r.status == 'در انتضار تایید' %}
-
-                                    <form action="{% url 'tracking:accept_travel' r.id %}" method="post">
-                                        {% csrf_token %}
-                                        <button type="submit" class="action-btn">
-                                            قبول
-                                        </button>
-                                    </form>
-
-                                {% elif r.status == 'تایید شد' %}
-
-                                    <span class="status accepted">
-                                        تایید شده
-                                    </span>
-
-                                {% elif r.status == 'در حال حرکت' %}
-
-                                    <span class="status moving">
-                                        در حال حرکت
-                                    </span>
-
-                                {% elif r.status == 'رسیدن به مقصد' %}
-
-                                    <span class="status finished">
-                                        پایان یافته
-                                    </span>
-
-                                {% elif r.status == 'کنسل' %}
-
-                                    <span class="status cancel">
-                                        کنسل شده
-                                    </span>
-
-                                {% endif %}
-
-                            {% else %}
-
-                                <form action="{% url 'tracking:travel' r.id %}" method="post">
-                                    {% csrf_token %}
-                                    <button type="submit" class="action-btn">
-                                        قبول درخواست
-                                    </button>
-                                </form>
-
-                            {% endif %}
-
-                        </td>
-
-                    </tr>
-
-                {% empty %}
-
-                    <tr>
-                        <td colspan="6">
-                            <div class="empty-box">
-                                هیچ درخواستی یافت نشد
-                            </div>
-                        </td>
-                    </tr>
-
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        {% if page_obj.has_other_pages %}
-
-        <div class="pagination-wrapper">
-
-            <div class="pagination">
-
-                {% if page_obj.has_previous %}
-                    <a href="?page=1" class="page-btn">
-                        « اول
-                    </a>
-
-                    <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">
-                        قبلی
-                    </a>
-                {% endif %}
-
-                {% for num in page_obj.paginator.page_range %}
-
-                    {% if page_obj.number == num %}
-
-                        <span class="page-btn active">
-                            {{ num }}
-                        </span>
-
-                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-
-                        <a href="?page={{ num }}" class="page-btn">
-                            {{ num }}
-                        </a>
-
+                    {% if travel.description %}
+                        <p class="desc">{{ travel.description }}</p>
                     {% endif %}
 
-                {% endfor %}
-
-                {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}" class="page-btn">
-                        بعدی
-                    </a>
-
-                    <a href="?page={{ page_obj.paginator.num_pages }}" class="page-btn">
-                        آخر »
-                    </a>
-                {% endif %}
-
-            </div>
-
+                    <form method="post" action="{% url 'tracking:accept-travel' travel.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="accept-btn">قبول سفر</button>
+                    </form>
+                </article>
+            {% empty %}
+                <p class="empty">فعلاً درخواستی در انتظار راننده نیست.</p>
+            {% endfor %}
         </div>
-
-        {% endif %}
-
-    </div>
-
-</div>
-
+    </section>
 {% endblock %}

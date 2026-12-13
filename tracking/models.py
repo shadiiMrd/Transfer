@@ -66,12 +66,17 @@ class Travel(models.Model):
     def __str__(self):
         return f"سفر #{self.pk} - {self.get_status_display()}"
 
+    @staticmethod
     def to_jalali(value, with_time=False):
         if not value:
             return "—"
         value = timezone.localtime(value)
         fmt = "%Y/%m/%d %H:%M" if with_time else "%Y/%m/%d"
         return jdatetime.datetime.fromgregorian(datetime=value).strftime(fmt)
+
+    @property
+    def scheduled_jalali(self):
+        return self.to_jalali(self.scheduled_at, with_time=True)
 
     def clean(self):
         super().clean()
