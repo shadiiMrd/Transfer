@@ -1,5 +1,5 @@
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, User
 
 
 class UserManager(BaseUserManager):
@@ -65,6 +65,10 @@ class User(AbstractBaseUser):
     REQUIRED_FIELDS = ['first_name', 'last_name', ]
 
     objects = UserManager()
+
+    class Meta:
+        verbose_name ='کاربر'
+        verbose_name_plural = 'کاربران'
 
     def __str__(self):
         return self.first_name + '' + self.last_name

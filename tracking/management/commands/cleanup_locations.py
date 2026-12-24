@@ -1,8 +1,6 @@
 from datetime import timedelta
-
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-
 from tracking.models import Travel, TravelLocation
 
 KEEP_DAYS = 30
@@ -22,3 +20,4 @@ class Command(BaseCommand):
 
         deleted, _ = TravelLocation.objects.filter(travel_id__in=old_ids).delete()
         self.stdout.write(f"{deleted} ردیف حذف شد.")
+

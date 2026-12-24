@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 from datetime import timedelta
-from .models import Travel, TravelLocation
+from .models import Travel, TravelRate
 
 MIN_LEAD = timedelta(minutes=30)
 MAX_LEAD = timedelta(days=7)
@@ -37,3 +37,35 @@ class TravelRequestForm(forms.ModelForm):
             raise forms.ValidationError(
                 "زمان حرکت نمی‌تواند بیشتر از ۷ روز آینده باشد.")
         return value
+
+
+class TravelCanceledForm(forms.ModelForm):
+    class Meta:
+        model = Travel
+        fields = ['cancel_reason']
+
+        widgets = {
+            "cancel_reason": forms.TextInput(),
+        }
+
+        labels = {
+            'cancel_reason': 'علت لغو'
+        }
+
+
+class TravelRateForm(forms.ModelForm):
+    class Meta:
+        model = TravelRate
+        fields = ['rate']
+
+        widgets = {'rate': forms.Select(choices=[
+            ('', 'انتخاب کنید'),
+            (5, '۵ - عالی'),
+            (4, '۴ - خوب'),
+            (3, '۳ - متوسط'),
+            (2, '۲ - ضعیف'),
+            (1, '۱ - خیلی بد'),
+        ]),
+        }
+
+        labels = {'rate': 'امتیاز شما به راننده', }

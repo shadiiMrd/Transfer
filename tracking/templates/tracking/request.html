@@ -3,41 +3,35 @@
 {% load l10n %}
 
 {% block css %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css"/>
     <link rel="stylesheet" href="{% static 'tracking/request.css' %}">
 {% endblock %}
 
 {% block body %}
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css"/>
-
-    <div class="travel-page">
+    <div class="travel-page" dir="rtl">
         <h2>ثبت درخواست سفر</h2>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
 
-        <!-- ناحیه‌ی خطا: بالای صفحه -->
         <div id="error-banner" class="error-banner" role="alert" {% if not form.errors %}hidden{% endif %}>
             <strong>لطفاً موارد زیر را اصلاح کنید:</strong>
             <ul id="error-list">
                 {% for e in form.non_field_errors %}
-                    <li>{{ e }}</li>{% endfor %}
+                    <li>{{ e }}</li>
+                {% endfor %}
                 {% if form.start_lat.errors or form.start_lng.errors or form.end_lat.errors or form.end_lng.errors %}
                     <li>مبدا و مقصد را روی نقشه انتخاب کنید.</li>
                 {% endif %}
                 {% for e in form.scheduled_at.errors %}
-                    <li>زمان درخواستی حرکت: {{ e }}</li>{% endfor %}
+                    <li>زمان درخواستی حرکت: {{ e }}</li>
+                {% endfor %}
                 {% for field in form.visible_fields %}
                     {% for e in field.errors %}
-                        <li>{{ field.label }}: {{ e }}</li>{% endfor %}
-                {% endfor %}
-
-                {% for error in form.scheduled_at.errors %}
-                    <p class="form-error">{{ error }}</p>
+                        <li>{{ field.label }}: {{ e }}</li>
+                    {% endfor %}
                 {% endfor %}
             </ul>
         </div>
@@ -47,7 +41,6 @@
         <div class="map-wrap">
             <div id="map"></div>
 
-            <!-- پنل جستجوی کوچک روی نقشه -->
             <div class="map-panel">
                 <div class="seg">
                     <button type="button" class="seg-btn active" data-kind="start">مبدا</button>
@@ -103,7 +96,6 @@
             <button type="button" id="reset-btn" class="btn btn-secondary">پاک کردن انتخاب‌ها</button>
         </div>
 
-        <!-- بقیه‌ی فیلدها -->
         <form method="post" id="travel-form" class="form-card">
             <h3>جزئیات سفر</h3>
             {% csrf_token %}
@@ -126,7 +118,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary">ثبت درخواست</button>
+            <button type="submit" id="submit-btn" class="btn btn-primary">ثبت درخواست</button>
         </form>
     </div>
 
@@ -139,7 +131,7 @@
         const GEOCODE_URL = "{% url 'tracking:geocode' %}";
         const REVERSE_URL = "{% url 'tracking:reverse' %}";
 
-        /* ---------- خطاها (بالای صفحه) ---------- */
+        /* ---------- خطاها ---------- */
         const banner = document.getElementById('error-banner');
 
         function showErrors(list) {
@@ -170,6 +162,7 @@
             start: {marker: null, label: 'مبدا'},
             end: {marker: null, label: 'مقصد'}
         };
+        const requestNo = {start: 0, end: 0};   // برای نادیده گرفتن پاسخ‌های قدیمی
         const hint = document.getElementById('map-hint');
         let activeKind = 'start';
 
@@ -199,8 +192,6 @@
             }
         }
 
-        updateHint();
-
         function setCoords(kind, latlng) {
             document.getElementById('id_' + kind + '_lat').value = latlng.lat.toFixed(6);
             document.getElementById('id_' + kind + '_lng').value = latlng.lng.toFixed(6);
@@ -214,14 +205,17 @@
         }
 
         async function fillAddress(kind, latlng) {
+            const myNo = ++requestNo[kind];
             showAddress(kind, 'در حال دریافت آدرس...');
+            let address = '';
             try {
                 const res = await fetch(REVERSE_URL + '?lat=' + latlng.lat + '&lng=' + latlng.lng);
                 const data = await res.json();
-                showAddress(kind, data.address || '');
+                address = data.address || '';
             } catch (err) {
-                showAddress(kind, '');
+                console.error(err);
             }
+            if (myNo === requestNo[kind]) showAddress(kind, address);
         }
 
         function setPoint(kind, latlng, address) {
@@ -238,6 +232,7 @@
             }
             setCoords(kind, latlng);
             if (address) {
+                requestNo[kind]++;
                 showAddress(kind, address);
             } else {
                 fillAddress(kind, latlng);
@@ -248,12 +243,11 @@
             updateHint();
         }
 
-        // کلیک روی نقشه، نقطه‌ی تب فعال (مبدا یا مقصد) را تعیین می‌کند
         map.on('click', function (e) {
             setPoint(activeKind, e.latlng);
         });
 
-        /* ---- انتخاب شهر ---- */
+        /* ---------- انتخاب شهر ---------- */
         function zoomToCity(kind) {
             const select = document.getElementById(kind + '-city');
             const option = select.options[select.selectedIndex];
@@ -261,7 +255,7 @@
             map.setView([parseFloat(option.dataset.lat), parseFloat(option.dataset.lng)], 12);
         }
 
-        /* ---- جستجوی آدرس ---- */
+        /* ---------- جستجوی آدرس ---------- */
         async function searchAddress(kind) {
             const input = document.getElementById(kind + '-search');
             const box = document.getElementById(kind + '-results');
@@ -327,11 +321,28 @@
                 });
         });
 
-        /* ---- ریست و بررسی هنگام ارسال ---- */
+        /* ---------- برگرداندن مارکرها بعد از خطای فرم ---------- */
+        ['start', 'end'].forEach(function (kind) {
+            const lat = parseFloat(document.getElementById('id_' + kind + '_lat').value);
+            const lng = parseFloat(document.getElementById('id_' + kind + '_lng').value);
+            if (!isNaN(lat) && !isNaN(lng)) {
+                setPoint(kind, L.latLng(lat, lng));
+            }
+        });
+        if (points.start.marker && points.end.marker) {
+            map.fitBounds(
+                [points.start.marker.getLatLng(), points.end.marker.getLatLng()],
+                {padding: [40, 40]}
+            );
+        }
+        updateHint();
+
+        /* ---------- ریست ---------- */
         document.getElementById('reset-btn').addEventListener('click', function () {
             ['start', 'end'].forEach(function (kind) {
                 if (points[kind].marker) map.removeLayer(points[kind].marker);
                 points[kind].marker = null;
+                requestNo[kind]++;
                 document.getElementById('id_' + kind + '_lat').value = '';
                 document.getElementById('id_' + kind + '_lng').value = '';
                 document.getElementById(kind + '-results').innerHTML = '';
@@ -341,14 +352,26 @@
             updateHint();
         });
 
+        /* ---------- ارسال فرم ---------- */
+        const submitBtn = document.getElementById('submit-btn');
+
         document.getElementById('travel-form').addEventListener('submit', function (e) {
             if (!points.start.marker || !points.end.marker) {
                 e.preventDefault();
                 showErrors(['مبدا و مقصد را روی نقشه انتخاب کنید.']);
+                return;
             }
+            submitBtn.disabled = true;   // جلوگیری از دوبار کلیک
+        });
+
+        window.addEventListener('pageshow', function () {
+            submitBtn.disabled = false;
         });
 
         /* ---------- تقویم شمسی ---------- */
+        const scheduledInput = document.getElementById('id_scheduled_at');
+        const oldSchedule = scheduledInput.value;   // قبل از ساخت تقویم نگه می‌داریم
+
         $('#scheduled_display').persianDatepicker({
             format: 'YYYY/MM/DD HH:mm',
             initialValue: false,
@@ -365,6 +388,13 @@
                     'T' + p(d.getHours()) + ':' + p(d.getMinutes());
             }
         });
+
+        if (oldSchedule) {
+            scheduledInput.value = oldSchedule;
+            $('#scheduled_display').val(
+                new persianDate(new Date(oldSchedule)).format('YYYY/MM/DD HH:mm')
+            );
+        }
 
         $('#clear-schedule').on('click', function () {
             $('#scheduled_display').val('');

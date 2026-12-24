@@ -10,10 +10,16 @@ from django.contrib import messages
 from django.db.models.functions import Coalesce
 from django.db import IntegrityError
 from django.core.paginator import Paginator
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
+from django.contrib.auth import get_user_model
+from .models import Travel
 from .services import *
 from .forms import *
 from .models import *
 from .filters import *
+
+
 
 ACTIVE_STATUSES = [
     Travel.Status.PENDING,
@@ -22,7 +28,7 @@ ACTIVE_STATUSES = [
 ]
 
 
-class TravelCreateView(CreateView):
+class TravelCreateView(LoginRequiredMixin, CreateView):
     model = Travel
     form_class = TravelRequestForm
     template_name = 'tracking/request.html'
@@ -32,16 +38,36 @@ class TravelCreateView(CreateView):
             'tracking:travel_acceptance_waiting', kwargs={'travel_id': self.object.id})
 
     def form_valid(self, form):
-        user = self.request.user
-        if Travel.objects.filter(passenger=user, status__in=ACTIVE_STATUSES).exists():
-            form.add_error(None, "شما یک سفر فعال دارید. ابتدا آن را تمام یا لغو کنید.")
-            return self.form_invalid(form)
-        travel = form.instance
-        travel.passenger = user
+        User = get_user_model()
+        travel = form.save(commit=False)  # هنوز ذخیره نشده
+        travel.passenger = self.request.user
         travel.start_address = get_address(travel.start_lat, travel.start_lng)
         travel.end_address = get_address(travel.end_lat, travel.end_lng)
-        messages.success(self.request, "درخواست سفر شما ثبت شد.")
-        return super().form_valid(form)
+
+        with transaction.atomic():
+            # ۱. قفل
+            User.objects.select_for_update().get(id=self.request.user.id)
+
+            # ۲. بررسی
+            duplicate = Travel.objects.filter(
+                passenger=self.request.user,
+                status__in=[Travel.Status.PENDING, Travel.Status.ACCEPTED],
+                start_lat=travel.start_lat,
+                start_lng=travel.start_lng,
+                end_lat=travel.end_lat,
+                end_lng=travel.end_lng,
+                scheduled_at=travel.scheduled_at,
+            ).first()
+
+            # ۳. ذخیره
+            if duplicate:
+                self.object = duplicate
+            else:
+                travel.save()
+                self.object = travel
+                messages.success(self.request, 'درخواست سفر شما ثبت شد.')
+
+        return redirect(self.get_success_url())
 
     def form_invalid(self, form):
         print('INVALID:', form.errors.as_json())
@@ -49,31 +75,8 @@ class TravelCreateView(CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["cities"] = CITIES
+        context['cities'] = CITIES
         return context
-
-
-@require_GET
-def geocode_search(request):
-    query = request.GET.get("q", "").strip()
-    city = request.GET.get("city", "").strip()
-    if len(query) < 3 or city not in CITIES:
-        return JsonResponse({"results": []})
-    return JsonResponse({"results": search_address(query, city)})
-
-
-@require_GET
-def reverse_geocode(request):
-    try:
-        lat = float(request.GET["lat"])
-        lng = float(request.GET["lng"])
-    except (KeyError, ValueError):
-        return JsonResponse({"error": "مختصات نامعتبر است."}, status=400)
-
-    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
-        return JsonResponse({"error": "مختصات خارج از محدوده است."}, status=400)
-
-    return JsonResponse({"address": get_address(lat, lng)})
 
 
 def travel_acceptance_waiting(request, travel_id):
@@ -167,15 +170,6 @@ def accept_travel(request, travel_id):
     return redirect('tracking:driver-requests')
 
 
-def travel_detail(request, travel_id):
-    travel = get_object_or_404(Travel.objects.select_related('passenger', 'driver', 'car'),
-                               id=travel_id)
-    if request.user not in (travel.passenger, travel.driver):
-        raise PermissionDenied
-    return render(request, 'tracking/travel_details.html',
-                  {'travel': travel, 'is_driver': request.user == travel.driver})
-
-
 def travel_lists(request):
     travels = (Travel.objects
                .filter(Q(passenger=request.user) | Q(driver=request.user))
@@ -194,6 +188,15 @@ def travel_lists(request):
         'page_range': paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1),
         'querystring': params.urlencode(),
     })
+
+
+def travel_detail(request, travel_id):
+    travel = get_object_or_404(Travel.objects.select_related('passenger', 'driver', 'car'),
+                               id=travel_id)
+    if request.user not in (travel.passenger, travel.driver):
+        raise PermissionDenied
+    return render(request, 'tracking/travel_details.html',
+                  {'travel': travel, 'is_driver': request.user == travel.driver})
 
 
 @require_POST
@@ -243,6 +246,53 @@ def end_travel(request, travel_id):
 
 
 @require_POST
+def canceled_travel(request, travel_id):
+    travel = get_object_or_404(Travel, id=travel_id, passenger=request.user)
+    form = TravelCanceledForm(request.POST)
+
+    if not form.is_valid():
+        messages.error(request, 'علت لغو را درست وارد کنید')
+        return redirect('tracking:request')
+
+    updated = Travel.objects.filter(
+        pk=travel.pk,
+        status__in=[Travel.Status.PENDING, Travel.Status.ACCEPTED],
+    ).update(
+        status=Travel.Status.CANCELED,
+        canceled_at=timezone.now(),
+        cancel_reason=form.cleaned_data['cancel_reason'],
+    )
+
+    if updated:
+        messages.success(request, 'سفر لغو شد')
+    else:
+        messages.error(request, 'امکان لغو این درخواست وجود ندارد')
+
+    return redirect('tracking:request')
+
+
+@require_POST
+def travel_rating(request, travel_id):
+    travel = get_object_or_404(Travel,
+                               id=travel_id, passenger=request.user,
+                               status=Travel.Status.COMPLETED)
+
+    rating_form = TravelRateForm(request.POST)
+    if rating_form.is_valid():
+        _, created = TravelRate.objects.get_or_create(travel=travel,
+                                                      defaults={'rate': rating_form.cleaned_data['rate']}, )
+        if created:
+            messages.success(request, 'امتیاز شما ثبت شد')
+        else:
+            messages.error(request, 'قبلاً به این سفر امتیاز داده‌اید')
+
+    else:
+        messages.error(request, 'امتیاز معتبر نیست')
+
+    return redirect('tracking:travel_detail', travel_id=travel.id)
+
+
+@require_POST
 def update_location(request, travel_id):
     is_active = (Travel.objects
                  .filter(id=travel_id, driver=request.user, status=Travel.Status.IN_PROGRESS).exists())
@@ -263,6 +313,29 @@ def update_location(request, travel_id):
 
     TravelLocation.objects.create(travel_id=travel_id, lat=lat, lng=lng)
     return JsonResponse({'ok': True})
+
+
+@require_GET
+def geocode_search(request):
+    query = request.GET.get("q", "").strip()
+    city = request.GET.get("city", "").strip()
+    if len(query) < 3 or city not in CITIES:
+        return JsonResponse({"results": []})
+    return JsonResponse({"results": search_address(query, city)})
+
+
+@require_GET
+def reverse_geocode(request):
+    try:
+        lat = float(request.GET["lat"])
+        lng = float(request.GET["lng"])
+    except (KeyError, ValueError):
+        return JsonResponse({"error": "مختصات نامعتبر است."}, status=400)
+
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return JsonResponse({"error": "مختصات خارج از محدوده است."}, status=400)
+
+    return JsonResponse({"address": get_address(lat, lng)})
 
 
 def travel_location(request, travel_id):

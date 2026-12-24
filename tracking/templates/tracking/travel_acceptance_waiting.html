@@ -12,9 +12,34 @@
     {% else %}
         <p>اگر تا چند دقیقه‌ی دیگر راننده‌ای پیدا نشود، درخواست لغو می‌شود.</p>
     {% endif %}
+
+    {% if travel.can_cancel %}
+        <button type="button" id="open-cancel">لغو سفر</button>
+
+        <dialog id="cancel-dialog">
+            <h2>دلیل لغو سفر</h2>
+
+            <form method="post" action="{% url 'tracking:canceled_travel' travel.id %}">
+                {% csrf_token %}
+
+                <label for="cancel_reason">علت لغو</label>
+                <input type="text" id="cancel_reason" name="cancel_reason" required>
+
+                <button type="submit">تأیید لغو</button>
+                <button type="submit" formmethod="dialog" formnovalidate>انصراف</button>
+            </form>
+        </dialog>
+    {% endif %}
 </section>
 
 <script>
-    setTimeout(() => location.reload(), 10000);
+    const dialog = document.getElementById('cancel-dialog');
+
+    document.getElementById('open-cancel')
+        ?.addEventListener('click', () => dialog.showModal());
+
+    setInterval(() => {
+        if (!dialog?.open) location.reload();
+    }, 10000);
 </script>
 {% endblock %}

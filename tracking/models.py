@@ -1,3 +1,4 @@
+from tkinter.constants import CASCADE
 import jdatetime
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
@@ -6,6 +7,7 @@ from accounts.models import User
 from django.utils import timezone
 from vehicles.models import Car
 from datetime import timedelta
+from django.db.models import Avg
 
 LAT_VALIDATORS = [MinValueValidator(-90), MaxValueValidator(90)]
 LNG_VALIDATORS = [MinValueValidator(-180), MaxValueValidator(180)]
@@ -61,6 +63,9 @@ class Travel(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        verbose_name = 'سفر'
+        verbose_name_plural = 'سفرها'
+
         constraints = [
             models.UniqueConstraint(
                 name='one_active_travel_per_drive',
@@ -70,7 +75,7 @@ class Travel(models.Model):
         ]
 
     def __str__(self):
-        return f"سفر #{self.pk} - {self.get_status_display()}"
+        return f"سفر #{self.id} - {self.status}"
 
     @staticmethod
     def to_jalali(value, with_time=False):
@@ -123,6 +128,10 @@ class Travel(models.Model):
             return "—"
         return self.to_jalali(self.scheduled_at - self.START_EARLY, with_time=True)
 
+    @property
+    def can_cancel(self):
+        return self.status in (self.Status.PENDING, self.Status.ACCEPTED)
+
 
 class TravelLocation(models.Model):
     travel = models.ForeignKey(
@@ -137,7 +146,26 @@ class TravelLocation(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+        verbose_name = 'مکان لحظه ای سفر'
+        verbose_name_plural = 'مکان لحظه ای سفرها'
         indexes = [models.Index(fields=["travel", "created_at"])]
 
     def __str__(self):
         return f"موقعیت سفر #{self.travel_id}"
+
+
+class TravelRate(models.Model):
+    travel = models.OneToOneField(Travel, on_delete=models.CASCADE, related_name="rating")
+    rate = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+
+    class Meta:
+        verbose_name = 'امتیاز'
+        verbose_name_plural = 'امتیازها'
+
+    @classmethod
+    def total_rate(cls, driver):
+        return cls.objects.filter(travel__driver=driver).aggregate(
+            avg=Avg('rate')
+        )['avg'] or 0

@@ -233,21 +233,3 @@ class CustomSetPasswordForm(SetPasswordForm):
                 "class": "form-input",
                 "autocomplete": "new-password",
             })
-
-"""
-class CarEditForm(forms.ModelForm):
-    class Meta:
-        model = Car
-        fields = ('name', 'color', 'pelak_1', 'pelak_2', 'pelak_3', 'pelak_4')
-
-        labels = {
-            'name': 'نوع ماشین',
-            'color': 'رنگ',
-            'pelak_1': 'دو رقن اول',
-            'pelak_2': 'حروف پلاک',
-            'pelak_3': 'سه رقم دوم',
-            'pelak_4': 'کد استان',
-
-        }
-"""
-
