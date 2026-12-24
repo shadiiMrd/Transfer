@@ -6,3 +6,4 @@ class TravelAdmin(admin.ModelAdmin):
 
 admin.site.register(Car)
 admin.site.register(Travel , TravelAdmin)
+admin.site.register(TravelLocation)

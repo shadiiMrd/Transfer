@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block body %}
+    <section class="travel-page" dir="rtl">
+        <h1>سفر #{{ travel.pk }}
+            <span class="status">{{ travel.get_status_display }}</span>
+        </h1>
+
+        <div class="info">
+            <p>مسافر: {{ travel.passenger.first_name }} {{ travel.passenger.last_name }}</p>
+            {% if travel.driver %}
+                <p>راننده: {{ travel.driver.first_name }} {{ travel.driver.last_name }}</p>
+            {% endif %}
+            <p>مبدا: {{ travel.start_address|default:"ثبت نشده" }}</p>
+            <p>مقصد: {{ travel.end_address|default:"ثبت نشده" }}</p>
+        </div>
+        <div class="route-summary">
+            <span>مسافت: <strong id="route-distance">...</strong></span>
+            <span>زمان تقریبی: <strong id="route-duration">...</strong></span>
+        </div>
+        <div id="map" style="height: 420px; border-radius: 16px;"></div>
+
+        {% if travel.status == 'accepted' %}
+            {% if travel.can_start %}
+                <form method="post" action="{% url 'tracking:start-travel' travel.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">شروع سفر</button>
+                </form>
+            {% else %}
+                <p class="hint">شروع سفر از {{ travel.start_opens_jalali }} فعال می‌شود.</p>
+            {% endif %}
+        {% elif travel.status == 'in_progress' %}
+        {% endif %}
+    </section>
+
+    <script>
+        const start = [{{ travel.start_lat|stringformat:"f" }}, {{ travel.start_lng|stringformat:"f" }}];
+        const end = [{{ travel.end_lat|stringformat:"f" }}, {{ travel.end_lng|stringformat:"f" }}];
+
+        const map = L.map('map');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        L.marker(start).addTo(map).bindPopup('مبدا');
+        L.marker(end).addTo(map).bindPopup('مقصد');
+        map.fitBounds([start, end], {padding: [40, 40]});
+
+        // مسیر از a تا b را از OSRM می‌گیرد (a و b هر دو [lat, lng] هستند)
+        async function getRoute(a, b) {
+            const url = `https://router.project-osrm.org/route/v1/driving/` +
+                `${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.code !== 'Ok') throw new Error('route not found');
+            const r = data.routes[0];
+            return {
+                points: r.geometry.coordinates.map(c => [c[1], c[0]]),
+                distance: r.distance,
+                duration: r.duration,
+            };
+        }
+
+        function formatDistance(m) {
+            return m < 1000 ? Math.round(m) + ' متر' : (m / 1000).toFixed(1) + ' کیلومتر';
+        }
+
+        function formatDuration(s) {
+            const min = Math.max(1, Math.round(s / 60));
+            if (min < 60) return min + ' دقیقه';
+            const h = Math.floor(min / 60), m = min % 60;
+            return h + ' ساعت' + (m ? ' و ' + m + ' دقیقه' : '');
+        }
+
+        let routeLine = null;
+
+        async function drawRoute(a, b) {
+            try {
+                const route = await getRoute(a, b);
+                if (routeLine) map.removeLayer(routeLine);
+                routeLine = L.polyline(route.points, {color: '#2F3A4A', weight: 5}).addTo(map);
+                map.fitBounds(routeLine.getBounds(), {padding: [40, 40]});
+                document.getElementById('route-distance').textContent = formatDistance(route.distance);
+                document.getElementById('route-duration').textContent = formatDuration(route.duration);
+            } catch (e) {
+                console.error(e);
+                document.getElementById('route-distance').textContent = 'نامشخص';
+                document.getElementById('route-duration').textContent = 'نامشخص';
+            }
+        }
+
+        drawRoute(start, end);
+
+        {% if is_driver and travel.status == 'in_progress' %}
+            // ---------- ارسال لوکیشن راننده ----------
+            const SEND_URL = "{% url 'tracking:update-location' travel.pk %}";
+            const CSRF = "{{ csrf_token }}";
+            const SEND_EVERY = 5000; // میلی‌ثانیه
+            let lastSent = 0;
+            let carMarker = null;
+            let watchId = null;
+
+            async function sendLocation(lat, lng) {
+                try {
+                    const res = await fetch(SEND_URL, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+                        body: JSON.stringify({lat, lng}),
+                    });
+                    if (res.status === 409 && watchId !== null) {   // سفر تمام شده
+                        navigator.geolocation.clearWatch(watchId);
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            if (!navigator.geolocation) {
+                alert('مرورگر شما لوکیشن را پشتیبانی نمی‌کند.');
+            } else {
+                watchId = navigator.geolocation.watchPosition(
+                    (pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+
+                        // نشانگر ماشین روی نقشه‌ی خود راننده
+                        if (carMarker) carMarker.setLatLng([lat, lng]);
+                        else carMarker = L.circleMarker([lat, lng], {
+                            radius: 9, color: '#fff', weight: 3,
+                            fillColor: '#A3CCA1', fillOpacity: 1,
+                        }).addTo(map);
+
+                        const now = Date.now();
+                        if (now - lastSent >= SEND_EVERY) {
+                            lastSent = now;
+                            sendLocation(lat, lng);
+                        }
+                    },
+                    (err) => {
+                        console.error('GPS:', err.message);
+                        alert('خطای لوکیشن: ' + err.message);
+                    },
+                    {enableHighAccuracy: true, maximumAge: 2000, timeout: 10000}
+                );
+            }
+        {% endif %}
+
+        {% if not is_driver %}
+            {% if travel.status == 'accepted' or travel.status == 'in_progress' %}
+                // ---------- نمایش لحظه‌ای ماشین برای مسافر ----------
+                const POLL_URL = "{% url 'tracking:travel-location' travel.pk %}";
+                const PAGE_STATUS = "{{ travel.status }}";
+                let driverMarker = null;
+
+                async function pollLocation() {
+                    try {
+                        const res = await fetch(POLL_URL);
+                        if (!res.ok) return;
+                        const d = await res.json();
+
+                        // اگر وضعیت سفر عوض شده (شروع یا پایان)، صفحه تازه شود
+                        if (d.status !== PAGE_STATUS) {
+                            location.reload();
+                            return;
+                        }
+                        if (d.lat !== null) {
+                            const pos = [d.lat, d.lng];
+                            if (driverMarker) driverMarker.setLatLng(pos);
+                            else driverMarker = L.circleMarker(pos, {
+                                radius: 9, color: '#fff', weight: 3,
+                                fillColor: '#A3CCA1', fillOpacity: 1,
+                            }).addTo(map);
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }
+
+                pollLocation();
+                setInterval(pollLocation, 4000);
+            {% endif %}
+        {% endif %}
+    </script>
+{% endblock %}

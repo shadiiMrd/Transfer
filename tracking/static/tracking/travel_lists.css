@@ -1,0 +1,313 @@
+/* ============ پایه و متغیرها ============ */
+.travel-list {
+    --navy: #2F3A4A;
+    --green: #A3CCA1;
+    --bg: #f4f6f5;
+    --muted: #7a8494;
+    --line: #e6eae8;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px;
+    color: var(--navy);
+}
+
+.travel-list h1 {
+    margin: 0 0 28px;
+    font-size: 1.6rem;
+}
+
+.travel-list h1::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-top: 10px;
+    border-radius: 4px;
+    background: var(--green);
+}
+
+/* ============ فرم فیلتر ============ */
+.filter-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    align-items: end;
+    margin-bottom: 28px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(47, 58, 74, .05);
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #dde3e0;
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--navy);
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(163, 204, 161, .3);
+}
+
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-filter {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: background .25s, color .25s;
+}
+
+.btn-filter:hover,
+.btn-filter:focus-visible {
+    background: var(--green);
+    color: var(--navy);
+}
+
+.btn-reset {
+    font-size: .85rem;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.btn-reset:hover { color: var(--navy); }
+
+/* ============ شبکه‌ی کارت‌ها ============ */
+.travel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    gap: 22px;
+}
+
+.travel-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(47, 58, 74, .06);
+    transition: transform .25s, box-shadow .25s;
+}
+
+.travel-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(47, 58, 74, .13);
+}
+
+/* سفر در حال حرکت، کمی برجسته‌تر */
+.travel-item--in_progress {
+    border-color: var(--green);
+    box-shadow: 0 8px 26px rgba(163, 204, 161, .35);
+}
+
+.travel-item--in_progress::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 22px;
+    left: 22px;
+    height: 4px;
+    border-radius: 0 0 4px 4px;
+    background: var(--green);
+}
+
+/* ============ سربرگ کارت ============ */
+.travel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.travel-head strong {
+    margin-left: auto;
+    font-size: 1.05rem;
+}
+
+.badge,
+.role {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: .78rem;
+    white-space: nowrap;
+}
+
+.role {
+    border: 1px solid #d9dfdc;
+    color: var(--muted);
+}
+
+.role--driver {
+    border-color: var(--navy);
+    color: var(--navy);
+}
+
+/* رنگ وضعیت‌ها */
+.status--pending     { background: #f6ecc9; color: #7a6420; }
+.status--accepted    { background: rgba(163, 204, 161, .35); color: #34603a; }
+.status--in_progress { background: var(--navy); color: #fff; }
+.status--completed   { background: #e3efe2; color: #4b7a50; }
+.status--canceled    { background: #f4dada; color: #8a3b3b; }
+
+/* ============ طرف مقابل ============ */
+.travel-person {
+    margin: 0;
+    font-size: .9rem;
+    color: var(--muted);
+}
+
+.travel-person strong {
+    color: var(--navy);
+    font-weight: 600;
+}
+
+/* ============ مسیر مبدا به مقصد ============ */
+.route {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--bg);
+}
+
+.route p {
+    position: relative;
+    margin: 0;
+    padding-right: 26px;
+    font-size: .9rem;
+    line-height: 1.8;
+}
+
+.route p::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: .5em;
+    width: 11px;
+    height: 11px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 3px solid var(--green);
+}
+
+.route .from { padding-bottom: 18px; }
+
+.route .from::after {
+    content: "";
+    position: absolute;
+    right: 5px;
+    top: 1.5em;
+    bottom: 0;
+    border-right: 1px dashed var(--muted);
+}
+
+.route .to::before {
+    border-color: var(--navy);
+    background: var(--navy);
+}
+
+/* ============ زمان و دکمه‌ی مشاهده ============ */
+.travel-time {
+    margin: 0;
+    font-size: .85rem;
+    color: var(--muted);
+}
+
+.travel-link {
+    display: block;
+    margin-top: auto;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    transition: background .25s, color .25s;
+}
+
+.travel-link:hover,
+.travel-link:focus-visible {
+    background: var(--green);
+    color: var(--navy);
+}
+
+/* ============ پیام خالی ============ */
+.empty {
+    grid-column: 1 / -1;
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--muted);
+    border: 2px dashed var(--green);
+    border-radius: 20px;
+}
+
+/* ============ صفحه‌بندی ============ */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+}
+
+.page-link {
+    min-width: 40px;
+    box-sizing: border-box;
+    padding: 9px 14px;
+    border: 1px solid #dde3e0;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--navy);
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+a.page-link:hover,
+a.page-link:focus-visible {
+    background: var(--green);
+    border-color: var(--green);
+}
+
+.page-current {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.page-gap { color: var(--muted); }
+
+.page-info {
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: .85rem;
+    color: var(--muted);
+}

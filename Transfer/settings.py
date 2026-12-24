@@ -5,6 +5,7 @@ from datetime import timedelta
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-r&&l1@z#bhdy9ld6ei1z)jxn#f6d80!9)i8z_osb1a!-ubc^_b'
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 DEBUG = True
 
@@ -101,7 +102,7 @@ LOGIN_REDIRECT_URL = 'tracking:request'
 
 TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
-USE_TZ = False
+USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = (BASE_DIR / 'static/',)

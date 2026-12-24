@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+    <link rel="stylesheet" href="{% static 'tracking/travel_lists.css' %}">
+
+    <section class="travel-list" dir="rtl">
+        <h1>سفرهای من</h1>
+
+        <form method="get" class="filter-bar">
+            {% for field in filter.form %}
+                <div class="filter-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <div class="filter-actions">
+                <button type="submit" class="btn-filter">اعمال فیلتر</button>
+                <a href="{{ request.path }}" class="btn-reset">پاک کردن</a>
+            </div>
+        </form>
+
+        <div class="travel-grid">
+            {% for travel in page_obj %}
+                <article class="travel-item travel-item--{{ travel.status }}">
+                    <header class="travel-head">
+                        <strong>سفر #{{ travel.pk }}</strong>
+                        {% if travel.passenger_id == user.pk %}
+                            <span class="role role--passenger">مسافر</span>
+                        {% else %}
+                            <span class="role role--driver">راننده</span>
+                        {% endif %}
+                        <span class="badge status--{{ travel.status }}">{{ travel.get_status_display }}</span>
+                    </header>
+
+                    {% if travel.passenger_id == user.pk %}
+                        {% if travel.driver %}
+                            <p class="travel-person">راننده:
+                                <strong>{{ travel.driver.first_name }} {{ travel.driver.last_name }}</strong></p>
+                        {% endif %}
+                    {% else %}
+                        <p class="travel-person">مسافر:
+                            <strong>{{ travel.passenger.first_name }} {{ travel.passenger.last_name }}</strong></p>
+                    {% endif %}
+
+                    <div class="route">
+                        <p class="from">{{ travel.start_address|default:"مبدا ثبت نشده" }}</p>
+                        <p class="to">{{ travel.end_address|default:"مقصد ثبت نشده" }}</p>
+                    </div>
+
+                    <p class="travel-time">
+                        {% if travel.scheduled_at %}
+                            زمان حرکت: {{ travel.scheduled_jalali }}
+                        {% else %}
+                            زمان ثبت: {{ travel.created_jalali }}
+                        {% endif %}
+                    </p>
+
+                    {% if travel.status == 'pending' %}
+                        <a class="travel-link"
+                           href="{% url 'tracking:travel_acceptance_waiting' travel.id %}">مشاهده</a>
+                    {% else %}
+                        <a class="travel-link" href="{% url 'tracking:travel_detail' travel.id %}">مشاهده</a>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p class="empty">
+                    {% if filter.form.has_changed %}
+                        سفری با این فیلترها پیدا نشد.
+                    {% else %}
+                        هنوز سفری ندارید.
+                    {% endif %}
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination" aria-label="صفحه‌بندی">
+                {% if page_obj.has_previous %}
+                    <a class="page-link" href="?
+                            {% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">قبلی</a>
+                {% endif %}
+
+                {% for p in page_range %}
+                    {% if p == page_obj.paginator.ELLIPSIS %}
+                        <span class="page-gap">…</span>
+                    {% elif p == page_obj.number %}
+                        <span class="page-link page-current">{{ p }}</span>
+                    {% else %}
+                        <a class="page-link"
+                           href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ p }}">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a class="page-link"
+                       href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">بعدی</a>
+                {% endif %}
+            </nav>
+
+            <p class="page-info">
+                {{ page_obj.start_index }} تا {{ page_obj.end_index }} از {{ page_obj.paginator.count }} سفر
+            </p>
+        {% endif %}
+    </section>
+
+
+{% endblock %}

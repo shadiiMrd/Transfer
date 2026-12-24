@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block body %}
+<section class="waiting-page" dir="rtl">
+    <h1>در انتظار پذیرش راننده</h1>
+    <p>درخواست سفر شما ثبت شد و منتظر قبول شدن توسط راننده هستیم.</p>
+    <p>زمان ثبت: {{ travel.created_jalali }}</p>
+
+    {% if travel.scheduled_at %}
+        <p>زمان حرکت: {{ travel.scheduled_jalali }}</p>
+        <p>اگر تا آن زمان راننده‌ای پیدا نشود، درخواست لغو می‌شود.</p>
+    {% else %}
+        <p>اگر تا چند دقیقه‌ی دیگر راننده‌ای پیدا نشود، درخواست لغو می‌شود.</p>
+    {% endif %}
+</section>
+
+<script>
+    setTimeout(() => location.reload(), 10000);
+</script>
+{% endblock %}

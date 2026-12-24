@@ -5,12 +5,18 @@ from django.db import models
 from accounts.models import User
 from django.utils import timezone
 from vehicles.models import Car
+from datetime import timedelta
 
 LAT_VALIDATORS = [MinValueValidator(-90), MaxValueValidator(90)]
 LNG_VALIDATORS = [MinValueValidator(-180), MaxValueValidator(180)]
 
 
 class Travel(models.Model):
+    TRIP_WINDOW = timedelta(hours=1)
+    START_EARLY = timedelta(minutes=30)
+    WAIT_LIMIT = timedelta(minutes=10)
+    CLOSE_BEFORE = timedelta(minutes=5)
+
     class Status(models.TextChoices):
         PENDING = "pending", "در انتظار تایید"
         ACCEPTED = "accepted", "تایید شد"
@@ -78,6 +84,21 @@ class Travel(models.Model):
     def scheduled_jalali(self):
         return self.to_jalali(self.scheduled_at, with_time=True)
 
+    @property
+    def expires_at(self):
+        if self.scheduled_at:
+            return self.scheduled_at - self.WAIT_LIMIT
+        return self.created_at + self.WAIT_LIMIT
+
+    @property
+    def is_expired(self):
+        return (self.status == self.Status.PENDING
+                and timezone.now() > self.expires_at)
+
+    @property
+    def created_jalali(self):
+        return self.to_jalali(self.created_at, with_time=True)
+
     def clean(self):
         super().clean()
         if self.driver_id and self.driver_id == self.passenger_id:
@@ -87,6 +108,20 @@ class Travel(models.Model):
         end = (self.end_lat, self.end_lng)
         if None not in start and start == end:
             raise ValidationError("مبدا و مقصد نمی‌توانند یکی باشند.")
+
+    @property
+    def can_start(self):
+        if self.status != self.Status.ACCEPTED:
+            return False
+        if not self.scheduled_at:
+            return True
+        return timezone.now() >= self.scheduled_at - self.START_EARLY
+
+    @property
+    def start_opens_jalali(self):
+        if not self.scheduled_at:
+            return "—"
+        return self.to_jalali(self.scheduled_at - self.START_EARLY, with_time=True)
 
 
 class TravelLocation(models.Model):
