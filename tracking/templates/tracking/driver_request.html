@@ -9,7 +9,7 @@
         <h1>درخواست‌های سفر</h1>
 
         <div class="requests-grid">
-            {% for travel in travels %}
+            {% for travel in page_obj %}
                 <article class="request-card">
                     <header class="card-head">
                         <strong>{{ travel.passenger.first_name }} {{ travel.passenger.last_name }}</strong>
@@ -39,5 +39,21 @@
                 <p class="empty">فعلاً درخواستی در انتظار راننده نیست.</p>
             {% endfor %}
         </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}">قبلی</a>
+                {% endif %}
+
+                <span>صفحهٔ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">بعدی</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </section>
+
+
 {% endblock %}

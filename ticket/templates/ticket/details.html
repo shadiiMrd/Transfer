@@ -207,38 +207,27 @@
         const chatBox = document.getElementById('chatBox');
         chatBox.scrollTop = chatBox.scrollHeight;
 
+        document.getElementById('statusSelect')
+            ?.addEventListener('change', function () {
+                this.form.submit();
+            });
+
         const fileInput = document.getElementById("{{ form.file.id_for_label }}");
-        const fileBox = document.getElementById("selectedFile");
-        const fileName = document.getElementById("selectedFileName");
-        const removeBtn = document.getElementById("removeFile");
+        const fileBox = document.getElementById('selectedFile');
+        const fileName = document.getElementById('selectedFileName');
 
-        fileInput.addEventListener("change", function () {
-
-            if (this.files.length > 0) {
-
-                fileName.innerHTML =
-                    '<i class="bi bi-paperclip"></i> ' +
-                    this.files[0].name;
-
-                fileBox.classList.add("show");
-
-            } else {
-
-                fileBox.classList.remove("show");
-
-            }
-
+        fileInput?.addEventListener('change', function () {
+            const file = this.files[0];
+            fileName.textContent = file ? file.name : '';
+            fileBox.classList.toggle('show', !!file);
         });
 
-        removeBtn.addEventListener("click", function () {
-
-            fileInput.value = "";
-
-            fileBox.classList.remove("show");
-
-            fileName.innerHTML = "";
-
-        });
+        document.getElementById('removeFile')
+            ?.addEventListener('click', function () {
+                fileInput.value = '';
+                fileName.textContent = '';
+                fileBox.classList.remove('show');
+            });
 
     </script>
 

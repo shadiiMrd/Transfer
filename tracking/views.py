@@ -19,8 +19,6 @@ from .forms import *
 from .models import *
 from .filters import *
 
-
-
 ACTIVE_STATUSES = [
     Travel.Status.PENDING,
     Travel.Status.ACCEPTED,
@@ -97,7 +95,7 @@ def travel_acceptance_waiting(request, travel_id):
         return redirect('tracking:request')
 
     if travel.status != Travel.Status.PENDING:
-        return redirect('tracking:travel-detail', travel_id=travel.id)
+        return redirect('tracking:travel_detail', travel_id=travel.id)
 
     return render(request, 'tracking/travel_acceptance_waiting.html',
                   {'travel': travel})
@@ -110,13 +108,14 @@ def driver_requests(request):
     travels = (Travel.objects
                .filter(status=Travel.Status.PENDING, driver__isnull=True)
                .filter(Q(scheduled_at__isnull=True) | Q(scheduled_at__gt=timezone.now()))
-               # .exclude(passenger=request.user)
+               .exclude(passenger=request.user)
                .select_related('passenger')
-               .order_by("scheduled_at", "created_at")
-               )
+               .order_by('-created_at'))
+
+    page_obj = Paginator(travels, 10).get_page(request.GET.get('page'))
 
     return render(request, 'tracking/driver_request.html',
-                  {'travels': travels})
+                  {'travels': page_obj, 'page_obj': page_obj})
 
 
 @require_POST
@@ -177,7 +176,7 @@ def travel_lists(request):
                )
 
     travel_filter = TravelFilter(request.GET, travels, request=request)
-    paginator = Paginator(travel_filter.qs, 2)
+    paginator = Paginator(travel_filter.qs, 10)
     page_obj = paginator.get_page(request.GET.get('page'))
 
     params = request.GET.copy()

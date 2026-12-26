@@ -1,0 +1,214 @@
+.waiting-page {
+  --navy: #2F3A4A;
+  --night: #1f2835;
+  --green: #A3CCA1;
+  --green-soft: #e7f2e6;
+  --bg: #f4f6f5;
+  --muted: #687482;
+  --danger: #a93c38;
+
+  max-width: 540px;
+  margin: 24px auto 40px;
+  padding: 0 14px;
+  color: var(--navy);
+  text-align: center;
+}
+
+.waiting-page * { box-sizing: border-box; }
+
+/* ---------- نقشهٔ شبانه ---------- */
+.stage {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  background: var(--night);
+  border-radius: 32px 32px 0 0;
+}
+
+.city { position: absolute; inset: 0; width: 100%; height: 100%; }
+.city .street { fill: none; stroke: #354257; stroke-width: 18; }
+.city .lane { fill: none; stroke: #5d6b81; stroke-width: 1; stroke-dasharray: 6 8; }
+.city .car { fill: var(--green); filter: drop-shadow(0 0 5px var(--green)); }
+
+.sweep {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border: 1px solid rgba(163, 204, 161, .4);
+  border-radius: 50%;
+  background: conic-gradient(rgba(163, 204, 161, .45), transparent 28%);
+  animation: spin 3s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(-360deg); } }
+
+.pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: #fff;
+  border: 9px solid var(--green);
+  border-radius: 50%;
+  animation: beat 1.8s ease-out infinite;
+}
+
+@keyframes beat {
+  from { box-shadow: 0 0 0 0 rgba(163, 204, 161, .7); }
+  to   { box-shadow: 0 0 0 36px rgba(163, 204, 161, 0); }
+}
+
+.timer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 8px 16px;
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 16px;
+}
+
+.timer span { display: block; font-size: .72rem; opacity: .75; }
+.timer strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- کارت پایین ---------- */
+.sheet {
+  position: relative;
+  margin-top: -32px;
+  padding: 28px 24px 24px;
+  background: #fff;
+  border-radius: 30px;
+  box-shadow: 0 20px 44px rgba(47, 58, 74, .18);
+}
+
+.sheet h1 { margin: 0 0 8px; font-size: 1.45rem; }
+.sheet .lead { margin: 0 0 24px; color: var(--muted); line-height: 1.9; }
+
+.dots i { font-style: normal; animation: blink 1.2s infinite; }
+.dots i:nth-child(2) { animation-delay: .2s; }
+.dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 50% { opacity: .15; } }
+
+.steps {
+  display: flex;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+.steps li { position: relative; flex: 1; padding-top: 30px; }
+
+.steps li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: calc(50% - 10px);
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 3px solid #d5ded9;
+  border-radius: 50%;
+}
+
+.steps li + li::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: -50%;
+  width: 100%;
+  height: 3px;
+  background: #d5ded9;
+}
+
+.steps .done::before { background: var(--green); border-color: var(--green); }
+.steps .current { color: var(--navy); font-weight: 700; }
+.steps .current::before { border-color: var(--navy); animation: beat 1.8s ease-out infinite; }
+.steps .current::after { background: var(--green); }
+
+.times { display: flex; gap: 10px; margin: 0 0 14px; }
+
+.times div {
+  flex: 1;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 16px;
+}
+
+.times dt { margin-bottom: 4px; font-size: .78rem; color: var(--muted); }
+.times dd { margin: 0; font-size: .9rem; font-weight: 700; }
+
+.note {
+  margin: 0 0 18px;
+  padding: 11px 14px;
+  font-size: .85rem;
+  line-height: 1.9;
+  background: var(--green-soft);
+  border-radius: 14px;
+}
+
+/* ---------- دکمه‌ها ---------- */
+.waiting-page .btn {
+  padding: 13px 20px;
+  font-family: inherit;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.waiting-page .btn-ghost {
+  width: 100%;
+  color: var(--danger);
+  background: transparent;
+  border-color: #e5c4c2;
+}
+
+.waiting-page .btn-ghost:hover { background: #fbecea; }
+.waiting-page .btn-danger { color: #fff; background: var(--danger); }
+.waiting-page .btn-soft { color: var(--navy); background: var(--green-soft); }
+
+.waiting-page button:focus-visible,
+.waiting-page input:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* ---------- پنجرهٔ لغو ---------- */
+#cancel-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  color: var(--navy);
+  text-align: right;
+  border: 0;
+  border-radius: 24px;
+}
+
+#cancel-dialog::backdrop { background: rgba(31, 40, 53, .65); backdrop-filter: blur(4px); }
+#cancel-dialog h2 { margin: 0 0 16px; font-size: 1.15rem; }
+#cancel-dialog label { display: block; margin-bottom: 6px; font-weight: 600; }
+
+#cancel-dialog input {
+  width: 100%;
+  padding: 12px;
+  font-family: inherit;
+  background: #f4f6f5;
+  border: 1px solid #dce3df;
+  border-radius: 12px;
+}
+
+#cancel-dialog .actions { display: flex; gap: 8px; margin-top: 16px; }
+#cancel-dialog .actions .btn { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting-page *, .waiting-page *::before { animation: none !important; }
+}

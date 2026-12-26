@@ -1,45 +1,126 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'tracking/travel_acceptance_waiting.css' %}">
+{% endblock %}
 
 {% block body %}
-<section class="waiting-page" dir="rtl">
-    <h1>در انتظار پذیرش راننده</h1>
-    <p>درخواست سفر شما ثبت شد و منتظر قبول شدن توسط راننده هستیم.</p>
-    <p>زمان ثبت: {{ travel.created_jalali }}</p>
+<section class="waiting-page" dir="rtl" data-status="{{ travel.status }}">
+    <div class="stage">
+        <svg class="city" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="street" d="M0 50H400M0 130H400M0 210H400M70 0V260M200 0V260M330 0V260"/>
+            <path class="lane" d="M0 50H400M0 130H400M0 210H400M70 0V260M200 0V260M330 0V260"/>
+            <rect class="car" x="-9" y="-5" width="18" height="10" rx="4">
+                <animateMotion dur="11s" repeatCount="indefinite" rotate="auto" path="M70 50H200V130H70Z"/>
+            </rect>
+            <rect class="car" x="-9" y="-5" width="18" height="10" rx="4">
+                <animateMotion dur="13s" repeatCount="indefinite" rotate="auto" path="M330 210H200V130H330Z"/>
+            </rect>
+            <rect class="car" x="-9" y="-5" width="18" height="10" rx="4">
+                <animateMotion dur="19s" repeatCount="indefinite" rotate="auto" path="M70 210V130H330V50H200V210Z"/>
+            </rect>
+        </svg>
+        <div class="sweep"></div>
+        <div class="pin"></div>
+        <div class="timer">
+            <span>مدت انتظار</span>
+            <strong id="timer" data-created="{{ travel.created_at|date:'U' }}">۰۰:۰۰</strong>
+        </div>
+    </div>
 
-    {% if travel.scheduled_at %}
-        <p>زمان حرکت: {{ travel.scheduled_jalali }}</p>
-        <p>اگر تا آن زمان راننده‌ای پیدا نشود، درخواست لغو می‌شود.</p>
-    {% else %}
-        <p>اگر تا چند دقیقه‌ی دیگر راننده‌ای پیدا نشود، درخواست لغو می‌شود.</p>
-    {% endif %}
+    <div class="sheet">
+        <h1>در حال پیدا کردن راننده<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1>
+        <p class="lead">درخواست شما ثبت شد. همین که راننده‌ای قبول کند، خبر می‌دهیم.</p>
+
+        <ol class="steps">
+            <li class="done">ثبت درخواست</li>
+            <li class="current">پذیرش راننده</li>
+            <li>شروع سفر</li>
+        </ol>
+
+        <dl class="times">
+            <div>
+                <dt>زمان ثبت</dt>
+                <dd>{{ travel.created_jalali }}</dd>
+            </div>
+            <div>
+                <dt>زمان حرکت</dt>
+                <dd>{% if travel.scheduled_at %}{{ travel.scheduled_jalali }}{% else %}همین حالا{% endif %}</dd>
+            </div>
+        </dl>
+
+        <p class="note">
+            {% if travel.scheduled_at %}
+                اگر تا زمان حرکت راننده‌ای پیدا نشود، درخواست لغو می‌شود.
+            {% else %}
+                اگر تا چند دقیقه‌ی دیگر راننده‌ای پیدا نشود، درخواست لغو می‌شود.
+            {% endif %}
+        </p>
+
+        {% if travel.can_cancel %}
+            <button type="button" id="open-cancel" class="btn btn-ghost">لغو سفر</button>
+        {% endif %}
+    </div>
 
     {% if travel.can_cancel %}
-        <button type="button" id="open-cancel">لغو سفر</button>
-
         <dialog id="cancel-dialog">
             <h2>دلیل لغو سفر</h2>
-
             <form method="post" action="{% url 'tracking:canceled_travel' travel.id %}">
                 {% csrf_token %}
-
                 <label for="cancel_reason">علت لغو</label>
                 <input type="text" id="cancel_reason" name="cancel_reason" required>
-
-                <button type="submit">تأیید لغو</button>
-                <button type="submit" formmethod="dialog" formnovalidate>انصراف</button>
+                <div class="actions">
+                    <button type="submit" class="btn btn-danger">تأیید لغو</button>
+                    <button type="submit" class="btn btn-soft" formmethod="dialog" formnovalidate>انصراف</button>
+                </div>
             </form>
         </dialog>
     {% endif %}
 </section>
 
 <script>
+    const page = document.querySelector('.waiting-page');
     const dialog = document.getElementById('cancel-dialog');
 
     document.getElementById('open-cancel')
         ?.addEventListener('click', () => dialog.showModal());
 
-    setInterval(() => {
-        if (!dialog?.open) location.reload();
+    // تایمر انتظار
+    const timer = document.getElementById('timer');
+    const created = Number(timer.dataset.created) * 1000;
+    const two = n => n.toLocaleString('fa-IR', {minimumIntegerDigits: 2, useGrouping: false});
+
+    function tick() {
+        const s = Math.max(0, Math.floor((Date.now() - created) / 1000));
+        const h = Math.floor(s / 3600);
+        timer.textContent = (h ? two(h) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+    }
+
+    if (created) {
+        tick();
+        setInterval(tick, 1000);
+    }
+
+    // بررسی وضعیت بدون رفرش کل صفحه
+    setInterval(async () => {
+        if (dialog?.open) return;
+        try {
+            const res = await fetch(location.href);
+            if (res.redirected) {
+                location.href = res.url;
+                return;
+            }
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const status = doc.querySelector('.waiting-page')?.dataset.status;
+            if (status !== page.dataset.status) location.reload();
+        } catch (e) {
+            console.error(e);
+        }
     }, 10000);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelector('.city').pauseAnimations();
+    }
 </script>
 {% endblock %}

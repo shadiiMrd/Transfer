@@ -1,386 +1,155 @@
-/* =========================
-   Page Background
-========================= */
-
-body {
-    background: #f7faf8;
-}
-
-/* =========================
-   Search Card
-========================= */
-
-.search-card {
-    max-width: 1200px;
-    margin: 25px auto;
-    background: #fff;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, .08);
-}
-
-.search-header {
-    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
-    color: #fff;
-    padding: 20px 25px;
-}
-
-.search-header h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-}
-
-.search-form {
-    padding: 25px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    align-items: flex-end;
-}
-
-.form-group {
-    flex: 1;
-    min-width: 220px;
-}
-
-.form-group input,
-.form-group select {
-    width: 100%;
-    height: 45px;
-    padding: 0 14px;
-    border: 1px solid #e6e6e6;
-    border-radius: 12px;
-    background: #fafafa;
-    font-size: 14px;
-    transition: .25s;
-}
-
-.form-group input:focus,
-.form-group select:focus {
-    outline: none;
-    border-color: #A3CCA1;
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(163, 204, 161, .15);
-}
-
-.pages-btn {
-    height: 45px;
-    padding: 0 28px;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .25s;
-}
-
-.pages-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(163, 204, 161, .35);
-}
-
-/* =========================
-   Table Container
-========================= */
-
+.search-card,
 .table-container {
-    max-width: 1200px;
-    margin: 25px auto;
-    background: #fff;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, .08);
+  --navy: #2F3A4A;
+  --green: #A3CCA1;
+  --soft: #e7f2e6;
+  --bg: #f4f6f5;
+  --line: #dce3df;
+  --muted: #687482;
+
+  direction: rtl;
+  max-width: 1200px;
+  margin: 20px auto;
+  overflow: hidden;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(47, 58, 74, .1);
 }
+.search-card *, .table-container * { box-sizing: border-box; }
+
+/* ---------- سربرگ‌ها ---------- */
+.search-header,
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 26px;
+}
+.search-header h3,
+.table-header .page-title { margin: 0; font-size: 1.2rem; }
 
 .table-header {
-    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
-    color: #fff;
-    padding: 20px 25px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: 10px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 0 0, rgba(163, 204, 161, .5), transparent 45%),
+    var(--navy);
+  border-bottom: 5px solid var(--green);
 }
-
-.page-title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 600;
-}
-
 .ticket-count {
-    background: rgba(255, 255, 255, .18);
-    backdrop-filter: blur(8px);
-    padding: 8px 16px;
-    border-radius: 12px;
-    font-size: 14px;
+  padding: 7px 16px;
+  color: var(--navy);
+  background: var(--green);
+  border-radius: 99px;
+  font-weight: 700;
 }
 
-/* =========================
-   Table
-========================= */
-
-.table-responsive {
-    overflow-x: auto;
+/* ---------- جستجو ---------- */
+.search-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 12px;
+  padding: 0 26px 24px;
+}
+.search-form .form-group { margin: 0; }
+.search-form input,
+.search-form select {
+  width: 100%;
+  height: 48px;
+  padding: 0 15px;
+  font-family: inherit;
+  color: var(--navy);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+.search-form input:focus,
+.search-form select:focus {
+  outline: 3px solid rgba(163, 204, 161, .45);
+  border-color: var(--green);
+  background: #fff;
+}
+.search-form .pages-btn {
+  height: 48px;
+  padding: 0 30px;
+  font-family: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--navy);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
 }
 
+/* ---------- جدول ---------- */
+.table-responsive { overflow-x: auto; padding: 8px 16px 16px; }
 .modern-table {
-    width: 100%;
-    border-collapse: collapse;
-    direction: rtl;
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  text-align: right;
 }
-
-.modern-table thead {
-    background: #f7f9f8;
-}
-
 .modern-table th {
-    padding: 16px;
-    color: #2F3A4A;
-    font-size: 14px;
-    font-weight: 600;
-    border-bottom: 2px solid #edf0ef;
-    white-space: nowrap;
+  padding: 10px 14px;
+  font-size: .82rem;
+  color: var(--muted);
 }
-
-.modern-table td {
-    padding: 16px;
-    font-size: 14px;
-    color: #555;
-    border-bottom: 1px solid #f0f0f0;
-    transition: .25s;
-    vertical-align: middle;
-}
-
-.modern-table tbody tr:hover {
-    background: #f7faf8;
-}
-
-.modern-table tbody tr:hover td {
-    color: #2F3A4A;
-}
-
-/* =========================
-   Status Badges
-========================= */
+.modern-table td { padding: 15px 14px; background: var(--bg); }
+.modern-table td:first-child { border-radius: 0 14px 14px 0; }
+.modern-table td:last-child { border-radius: 14px 0 0 14px; }
+.ticket-row:hover td { background: var(--soft); }
 
 .status-badge {
-    display: inline-block;
-    padding: 7px 14px;
-    border-radius: 30px;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
+  display: inline-block;
+  padding: 5px 13px;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--soft);
+  border: 1px solid var(--green);
+  border-radius: 99px;
 }
-
-.status-open {
-    background: rgba(0, 102, 204, .12);
-    color: #0066cc;
-}
-
-.status-pending {
-    background: rgba(255, 193, 7, .15);
-    color: #c79100;
-}
-
-.status-closed {
-    background: rgba(40, 167, 69, .14);
-    color: #198754;
-}
-
-.status-in-progress {
-    background: rgba(102, 51, 204, .12);
-    color: #6633cc;
-}
-
-/* =========================
-   Action Button
-========================= */
+.status-open, .status-pending { background: #fdf1d8; border-color: #ecc979; }
+.status-closed { background: #eceef1; border-color: #cbd1d8; }
 
 .action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 8px 16px;
-
-    background: #2F3A4A;
-    color: #fff;
-
-    border-radius: 10px;
-    text-decoration: none;
-
-    font-size: 13px;
-    font-weight: 600;
-
-    transition: .25s;
+  display: inline-block;
+  padding: 8px 18px;
+  color: #fff;
+  background: var(--navy);
+  border-radius: 10px;
+  text-decoration: none;
 }
+.action-btn:hover { background: var(--green); color: var(--navy); }
+.modern-table .empty-message { padding: 48px; text-align: center; color: var(--muted); }
 
-.action-btn:hover {
-    background: #A3CCA1;
-    color: #fff;
-    transform: translateY(-2px);
-}
-
-/* =========================
-   Empty State
-========================= */
-
-.empty-message {
-    padding: 0 !important;
-}
-
-.empty-state {
-    padding: 50px;
-    text-align: center;
-}
-
-.empty-state p {
-    margin: 0;
-    color: #999;
-    font-size: 15px;
-}
-
-/* =========================
-   Pagination
-========================= */
-
+/* ---------- صفحه‌بندی ---------- */
 .pagination-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-
-    padding: 25px;
-
-    border-top: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 22px;
 }
-
 .page-btn {
-    min-width: 42px;
-    height: 42px;
-
-    padding: 0 14px;
-
-    border-radius: 12px;
-
-    background: #f7f9f8;
-    color: #2F3A4A;
-
-    text-decoration: none;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    transition: .25s;
+  min-width: 40px;
+  padding: 9px 13px;
+  text-align: center;
+  color: var(--navy);
+  background: var(--bg);
+  border-radius: 12px;
+  text-decoration: none;
 }
+.page-btn:hover { background: var(--soft); }
+.page-btn.active { background: var(--navy); color: #fff; }
 
-.page-btn:hover {
-    background: #A3CCA1;
-    color: #fff;
-    transform: translateY(-2px);
-}
+.datepicker-plot-area { z-index: 2000 !important; font-family: inherit !important; }
 
-.page-btn.active {
-    background: linear-gradient(135deg, #A3CCA1, #8EBE8C);
-    color: #fff;
-    box-shadow: 0 5px 15px rgba(163, 204, 161, .35);
-}
-
-/* =========================
-   Mobile
-========================= */
-
-@media (max-width: 768px) {
-
-    .search-form {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .form-group {
-        min-width: 100%;
-    }
-
-    .pages-btn {
-        width: 100%;
-    }
-
-    .table-header {
-        text-align: center;
-        justify-content: center;
-    }
-
-    .modern-table th,
-    .modern-table td {
-        padding: 12px 10px;
-        font-size: 13px;
-    }
-
-    .pagination-wrapper {
-        gap: 6px;
-        padding: 18px;
-    }
-
-    .page-btn {
-        min-width: 38px;
-        height: 38px;
-        font-size: 13px;
-        border-radius: 10px;
-    }
-
-    .status-badge {
-        font-size: 12px;
-        padding: 6px 12px;
-    }
-
-    .action-btn {
-        font-size: 12px;
-        padding: 6px 12px;
-    }
-
-    .empty-state {
-        padding: 35px 20px;
-    }
-}
-
-@media (max-width: 480px) {
-
-    .search-card,
-    .table-container {
-        margin: 15px 10px;
-    }
-
-    .search-header,
-    .table-header {
-        padding: 18px;
-    }
-
-    .search-form {
-        padding: 18px;
-    }
-
-    .page-title {
-        font-size: 20px;
-    }
-
-    .ticket-count {
-        font-size: 13px;
-    }
-
-    .modern-table th,
-    .modern-table td {
-        padding: 10px 8px;
-    }
+@media (max-width: 800px) {
+  .search-card, .table-container { margin: 12px; }
+  .search-form { grid-template-columns: 1fr; padding: 0 16px 18px; }
 }

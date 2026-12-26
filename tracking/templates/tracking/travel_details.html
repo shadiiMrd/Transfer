@@ -1,111 +1,132 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'tracking/travel_details.css' %}">
+{% endblock %}
 
 {% block body %}
-<section class="travel-page" dir="rtl">
+<section class="trip-page" dir="rtl">
+
+    <header class="trip-head">
+        <h1>سفر #{{ travel.pk }}</h1>
+        <span class="status {{ travel.status }}">{{ travel.get_status_display }}</span>
+    </header>
 
     {% if is_driver and travel.status == 'in_progress' %}
-        <p class="hint">تا پایان سفر این صفحه را باز نگه دارید، وگرنه موقعیت شما برای مسافر به‌روز نمی‌شود.</p>
-    {% endif %}
-
-    <h1>سفر #{{ travel.pk }}
-        <span class="status">{{ travel.get_status_display }}</span>
-    </h1>
-
-    <div class="info">
-        <p>مسافر: {{ travel.passenger.first_name }} {{ travel.passenger.last_name }}</p>
-        <p>مبدا: {{ travel.start_address|default:"ثبت نشده" }}</p>
-        <p>مقصد: {{ travel.end_address|default:"ثبت نشده" }}</p>
-    </div>
-
-    {% if travel.driver %}
-        <div class="driver-card">
-            <h2>راننده</h2>
-            {% if travel.driver.profile_img %}
-                <img src="{{ travel.driver.profile_img.url }}" alt="تصویر راننده" width="80" height="80">
-            {% endif %}
-            <p>{{ travel.driver.first_name }} {{ travel.driver.last_name }}</p>
-            <p>موبایل:
-                <a href="tel:{{ travel.driver.get_username }}" dir="ltr">{{ travel.driver.get_username }}</a>
-            </p>
+        <div class="travel-message">
+            <p class="hint">تا پایان سفر این صفحه را باز نگه دارید، وگرنه موقعیت شما برای مسافر به‌روز نمی‌شود.</p>
         </div>
     {% endif %}
 
-    {% if travel.car %}
-        <div class="car-card">
-            <h2>خودرو</h2>
-            <p>نام: {{ travel.car.name }}</p>
-            <p>رنگ: {{ travel.car.color }}</p>
-            <div class="plate" dir="ltr">
-                <span>{{ travel.car.plate_part1 }}</span>
-                <span>{{ travel.car.plate_letter }}</span>
-                <span>{{ travel.car.plate_part3 }}</span>
-                <span>{{ travel.car.plate_iran }}</span>
+    <div class="layout">
+
+        <!-- ستون نقشه -->
+        <div class="map-col">
+            <div id="map"></div>
+
+            <div class="stats card">
+                <div><span>مسافت</span><strong id="route-distance">...</strong></div>
+                <div><span>زمان تقریبی</span><strong id="route-duration">...</strong></div>
             </div>
         </div>
-    {% endif %}
 
-    <div class="route-summary">
-        <span>مسافت: <strong id="route-distance">...</strong></span>
-        <span>زمان تقریبی: <strong id="route-duration">...</strong></span>
-    </div>
+        <!-- ستون اطلاعات -->
+        <div class="side">
 
-    {% if travel.status == 'in_progress' %}
-        <div class="eta">
-            <p>ساعت رسیدن: <strong id="eta-time">...</strong></p>
-            <p>باقی‌مانده: <span id="eta-remaining">...</span></p>
-        </div>
-    {% endif %}
+            {% if travel.status == 'in_progress' %}
+                <div class="eta">
+                    <p>ساعت رسیدن <strong id="eta-time">...</strong></p>
+                    <p>باقی‌مانده: <span id="eta-remaining">...</span></p>
+                </div>
+            {% endif %}
 
-    <div id="map" style="height: 420px; border-radius: 16px;"></div>
+            <div class="card">
+                <ul class="route">
+                    <li><span>مبدا</span>{{ travel.start_address|default:"ثبت نشده" }}</li>
+                    <li><span>مقصد</span>{{ travel.end_address|default:"ثبت نشده" }}</li>
+                </ul>
+                <p class="passenger">مسافر: {{ travel.passenger.first_name }} {{ travel.passenger.last_name }}</p>
+            </div>
 
-    {% if is_driver and travel.status == 'accepted' %}
-        {% if travel.can_start %}
-            <form method="post" action="{% url 'tracking:start-travel' travel.pk %}">
-                {% csrf_token %}
-                <button type="submit">شروع سفر</button>
-            </form>
-        {% else %}
-            <p class="hint">شروع سفر از {{ travel.start_opens_jalali }} فعال می‌شود.</p>
-        {% endif %}
-    {% endif %}
+            {% if travel.driver %}
+                <div class="card driver">
+                    {% if travel.driver.profile_img %}
+                        <img class="avatar" src="{{ travel.driver.profile_img.url }}" alt="تصویر راننده">
+                    {% else %}
+                        <span class="avatar">{{ travel.driver.first_name|slice:":1" }}</span>
+                    {% endif %}
+                    <div class="who">
+                        <span>راننده</span>
+                        <strong>{{ travel.driver.first_name }} {{ travel.driver.last_name }}</strong>
+                    </div>
+                    <a class="call" href="tel:{{ travel.driver.phone }}">تماس</a>
+                </div>
+            {% endif %}
 
-    {% if not is_driver and travel.can_cancel %}
-        <button type="button" id="open-cancel">لغو سفر</button>
+            {% if travel.car %}
+                <div class="card car">
+                    <div>
+                        <strong>{{ travel.car.name }}</strong>
+                        <span>{{ travel.car.color }}</span>
+                    </div>
+                    <div class="plate" dir="ltr">
+                        <b class="flag">I.R.<br>IRAN</b>
+                        <span>{{ travel.car.plate_part1 }}</span>
+                        <span>{{ travel.car.plate_letter }}</span>
+                        <span>{{ travel.car.plate_part3 }}</span>
+                        <span class="region"><small>ایران</small>{{ travel.car.plate_iran }}</span>
+                    </div>
+                </div>
+            {% endif %}
 
-        <dialog id="cancel-dialog">
-            <h2>دلیل لغو سفر</h2>
-            <form method="post" action="{% url 'tracking:canceled_travel' travel.pk %}">
-                {% csrf_token %}
-                <label for="cancel_reason">علت لغو</label>
-                <input type="text" id="cancel_reason" name="cancel_reason" required>
-                <button type="submit">تأیید لغو</button>
-                <button type="submit" formmethod="dialog" formnovalidate>انصراف</button>
-            </form>
-        </dialog>
-    {% endif %}
+            {% if is_driver and travel.status == 'accepted' %}
+                {% if travel.can_start %}
+                    <form method="post" action="{% url 'tracking:start-travel' travel.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn primary">شروع سفر</button>
+                    </form>
+                {% else %}
+                    <p class="hint">شروع سفر از {{ travel.start_opens_jalali }} فعال می‌شود.</p>
+                {% endif %}
+            {% endif %}
 
-    {% if travel.status == 'completed' and not is_driver %}
-        <div class="rating-card">
-            {% if travel.rating %}
-                <p>امتیاز شما به این سفر: {{ travel.rating.rate }} از ۵</p>
-            {% else %}
-                <h2>امتیاز به راننده</h2>
-                <form method="post" action="{% url 'tracking:travel_rating' travel.pk %}">
-                    {% csrf_token %}
-                    <label for="rate">امتیاز شما</label>
-                    <select name="rate" id="rate" required>
-                        <option value="">انتخاب کنید</option>
-                        <option value="5">۵ - عالی</option>
-                        <option value="4">۴ - خوب</option>
-                        <option value="3">۳ - متوسط</option>
-                        <option value="2">۲ - ضعیف</option>
-                        <option value="1">۱ - خیلی بد</option>
-                    </select>
-                    <button type="submit">ثبت امتیاز</button>
-                </form>
+            {% if not is_driver and travel.can_cancel %}
+                <button type="button" id="open-cancel" class="btn ghost">لغو سفر</button>
+
+                <dialog id="cancel-dialog">
+                    <h2>دلیل لغو سفر</h2>
+                    <form method="post" action="{% url 'tracking:canceled_travel' travel.pk %}">
+                        {% csrf_token %}
+                        <label for="cancel_reason">علت لغو</label>
+                        <input type="text" id="cancel_reason" name="cancel_reason" required>
+                        <button type="submit" class="btn danger">تأیید لغو</button>
+                        <button type="submit" class="btn ghost" formmethod="dialog" formnovalidate>انصراف</button>
+                    </form>
+                </dialog>
+            {% endif %}
+
+            {% if travel.status == 'completed' and not is_driver %}
+                <div class="card rating">
+                    {% if travel.rating %}
+                        <p>امتیاز شما به این سفر: <strong>{{ travel.rating.rate }} از ۵</strong></p>
+                    {% else %}
+                        <h2>سفرتان چطور بود؟</h2>
+                        <form method="post" action="{% url 'tracking:travel_rating' travel.pk %}">
+                            {% csrf_token %}
+                            <div class="stars" dir="ltr">
+                                {% for n in "54321" %}
+                                    <input type="radio" name="rate" id="rate-{{ n }}" value="{{ n }}" required>
+                                    <label for="rate-{{ n }}" title="{{ n }} از ۵">★</label>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="btn primary">ثبت امتیاز</button>
+                        </form>
+                    {% endif %}
+                </div>
             {% endif %}
         </div>
-    {% endif %}
+    </div>
 </section>
 
 <script>
@@ -125,7 +146,7 @@
     L.marker(end).addTo(map).bindPopup('مقصد');
     map.fitBounds([start, end], {padding: [40, 40]});
 
-    // مسیر از a تا b را از OSRM می‌گیرد (a و b هر دو [lat, lng] هستند)
+    // مسیر از a تا b را از OSRM می‌گیرد
     async function getRoute(a, b) {
         const url = `https://router.project-osrm.org/route/v1/driving/` +
             `${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
@@ -151,14 +172,11 @@
         return h + ' ساعت' + (m ? ' و ' + m + ' دقیقه' : '');
     }
 
-    let routeLine = null;
-
     async function drawRoute(a, b) {
         try {
             const route = await getRoute(a, b);
-            if (routeLine) map.removeLayer(routeLine);
-            routeLine = L.polyline(route.points, {color: '#2F3A4A', weight: 5}).addTo(map);
-            map.fitBounds(routeLine.getBounds(), {padding: [40, 40]});
+            const line = L.polyline(route.points, {color: '#2F3A4A', weight: 5}).addTo(map);
+            map.fitBounds(line.getBounds(), {padding: [40, 40]});
             document.getElementById('route-distance').textContent = formatDistance(route.distance);
             document.getElementById('route-duration').textContent = formatDuration(route.duration);
         } catch (e) {
@@ -170,34 +188,34 @@
 
     drawRoute(start, end);
 
-    // ---------- به‌روزرسانی زمان رسیدن ----------
+    // ---------- زمان رسیدن ----------
     const TRAVEL_STATUS = "{{ travel.status }}";
-    const ETA_EVERY = 15000; // میلی‌ثانیه
+    const ETA_EVERY = 15000;
     let lastEta = 0;
 
     async function updateEta(lat, lng) {
         if (TRAVEL_STATUS !== 'in_progress') return;
         if (Date.now() - lastEta < ETA_EVERY) return;
         lastEta = Date.now();
-
         try {
             const route = await getRoute([lat, lng], end);
             const arrival = new Date(Date.now() + route.duration * 1000);
-
             document.getElementById('eta-time').textContent =
                 arrival.toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit'});
             document.getElementById('eta-remaining').textContent =
                 formatDuration(route.duration) + ' (' + formatDistance(route.distance) + ')';
         } catch (e) {
-            console.error(e);   // مقدار قبلی روی صفحه می‌ماند
+            console.error(e);
         }
     }
+
+    const carStyle = {radius: 9, color: '#fff', weight: 3, fillColor: '#A3CCA1', fillOpacity: 1};
 
     {% if is_driver and travel.status == 'in_progress' %}
         // ---------- ارسال لوکیشن راننده ----------
         const SEND_URL = "{% url 'tracking:update-location' travel.pk %}";
         const CSRF = "{{ csrf_token }}";
-        const SEND_EVERY = 5000; // میلی‌ثانیه
+        const SEND_EVERY = 5000;
         let lastSent = 0;
         let carMarker = null;
         let watchId = null;
@@ -209,7 +227,7 @@
                     headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
                     body: JSON.stringify({lat, lng}),
                 });
-                if (res.status === 409 && watchId !== null) {   // سفر تمام شده
+                if (res.status === 409 && watchId !== null) {
                     navigator.geolocation.clearWatch(watchId);
                 }
             } catch (e) {
@@ -226,16 +244,11 @@
                     const lng = pos.coords.longitude;
                     updateEta(lat, lng);
 
-                    // نشانگر ماشین روی نقشه‌ی خود راننده
                     if (carMarker) carMarker.setLatLng([lat, lng]);
-                    else carMarker = L.circleMarker([lat, lng], {
-                        radius: 9, color: '#fff', weight: 3,
-                        fillColor: '#A3CCA1', fillOpacity: 1,
-                    }).addTo(map);
+                    else carMarker = L.circleMarker([lat, lng], carStyle).addTo(map);
 
-                    const now = Date.now();
-                    if (now - lastSent >= SEND_EVERY) {
-                        lastSent = now;
+                    if (Date.now() - lastSent >= SEND_EVERY) {
+                        lastSent = Date.now();
                         sendLocation(lat, lng);
                     }
                 },
@@ -248,12 +261,10 @@
         }
 
         // روشن نگه داشتن صفحه‌نمایش
-        let wakeLock = null;
-
         async function keepScreenOn() {
             if (!('wakeLock' in navigator)) return;
             try {
-                wakeLock = await navigator.wakeLock.request('screen');
+                await navigator.wakeLock.request('screen');
             } catch (e) {
                 console.error(e);
             }
@@ -261,15 +272,13 @@
 
         keepScreenOn();
 
-        // بعد از برگشتن به صفحه، دوباره فعال شود
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 keepScreenOn();
-                lastSent = 0;   // اولین لوکیشن بعدی فوراً ارسال شود
+                lastSent = 0;
             }
         });
 
-        // هشدار قبل از بستن صفحه
         window.addEventListener('beforeunload', (e) => {
             e.preventDefault();
             e.returnValue = '';
@@ -278,7 +287,7 @@
 
     {% if not is_driver %}
         {% if travel.status == 'accepted' or travel.status == 'in_progress' %}
-            // ---------- نمایش لحظه‌ای ماشین برای مسافر ----------
+            // ---------- نمایش ماشین برای مسافر ----------
             const POLL_URL = "{% url 'tracking:travel-location' travel.pk %}";
             const PAGE_STATUS = "{{ travel.status }}";
             let driverMarker = null;
@@ -289,20 +298,14 @@
                     if (!res.ok) return;
                     const d = await res.json();
 
-                    // اگر وضعیت عوض شده و پنجرهٔ لغو باز نیست، صفحه تازه شود
                     if (d.status !== PAGE_STATUS && !cancelDialog?.open) {
                         location.reload();
                         return;
                     }
                     if (d.lat !== null) {
                         updateEta(d.lat, d.lng);
-
-                        const pos = [d.lat, d.lng];
-                        if (driverMarker) driverMarker.setLatLng(pos);
-                        else driverMarker = L.circleMarker(pos, {
-                            radius: 9, color: '#fff', weight: 3,
-                            fillColor: '#A3CCA1', fillOpacity: 1,
-                        }).addTo(map);
+                        if (driverMarker) driverMarker.setLatLng([d.lat, d.lng]);
+                        else driverMarker = L.circleMarker([d.lat, d.lng], carStyle).addTo(map);
                     }
                 } catch (e) {
                     console.error(e);

@@ -1,66 +1,59 @@
 .travel-page {
   --navy: #2F3A4A;
-  --navy-deep: #222b38;
+  --night: #222b38;
   --green: #A3CCA1;
-  --green-soft: #e7f2e6;
+  --soft: #e7f2e6;
   --bg: #f4f6f5;
-  --card: #fff;
   --muted: #687482;
   --line: #dce3df;
   --danger: #a93c38;
-  --danger-soft: #fbecea;
 
+  display: flow-root;
   direction: rtl;
-  max-width: 1040px;
-  margin: 24px auto;
-  padding: 0 16px 48px;
+  max-width: 1320px;
+  margin: 20px auto 40px;
+  padding: 0 20px;
   color: var(--navy);
 }
-
-.travel-page *,
-.travel-page *::before,
-.travel-page *::after { box-sizing: border-box; }
+.travel-page * { box-sizing: border-box; }
 
 .travel-page h2 {
-  margin: 0 0 18px;
-  padding: 22px 26px;
-  font-size: 1.55rem;
+  margin: 0 0 14px;
+  padding: 24px 28px;
   color: #fff;
-  background: var(--navy);
-  border-radius: 24px 24px 6px 24px;
-  border-bottom: 5px solid var(--green);
+  font-size: 1.6rem;
+  background:
+    radial-gradient(circle at 0 0, rgba(163, 204, 161, .45), transparent 45%),
+    var(--navy);
+  border-radius: 24px;
 }
 
-/* ---------- پیام‌ها ---------- */
 .travel-page .alert,
 .travel-page .map-hint {
   margin: 0 0 12px;
-  padding: 11px 16px;
-  background: var(--green-soft);
-  border-radius: 12px;
+  padding: 12px 18px;
+  background: var(--soft);
+  border-radius: 14px;
+  font-weight: 600;
 }
-
-.travel-page .map-hint:empty { display: none; }
+.travel-page .map-hint:empty,
+.travel-page .error-banner[hidden],
+.travel-page .panel-section[hidden] { display: none; }
 
 .travel-page .error-banner {
   margin-bottom: 14px;
   padding: 14px 18px;
   color: var(--danger);
-  background: var(--danger-soft);
-  border-right: 5px solid var(--danger);
-  border-radius: 12px;
+  background: #fbecea;
+  border-radius: 14px;
 }
 
-.travel-page .error-banner[hidden] { display: none; }
-.travel-page .error-banner ul { margin: 8px 0 0; padding-right: 20px; }
-
 /* ---------- نقشه ---------- */
-.travel-page .map-wrap { position: relative; }
+.travel-page .map-wrap { position: relative; margin-bottom: 14px; }
 
 .travel-page #map {
-  height: 540px;
-  border-radius: 24px;
-  border: 1px solid var(--line);
+  height: 520px;
+  border-radius: 28px;
   isolation: isolate;
 }
 
@@ -69,12 +62,12 @@
   top: 14px;
   right: 14px;
   z-index: 1000;
-  width: 320px;
+  width: 330px;
   padding: 14px;
-  background: rgba(255, 255, 255, .95);
+  background: rgba(255, 255, 255, .96);
   backdrop-filter: blur(8px);
-  border-radius: 18px;
-  box-shadow: 0 14px 34px rgba(47, 58, 74, .22);
+  border-radius: 20px;
+  box-shadow: 0 16px 36px rgba(47, 58, 74, .24);
 }
 
 .travel-page .seg {
@@ -82,31 +75,28 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 12px;
-  background: var(--bg);
-  border-radius: 999px;
+  background: var(--navy);
+  border-radius: 14px;
 }
-
 .travel-page .seg-btn {
   flex: 1;
-  padding: 8px;
-  font: 600 .9rem/1.4 inherit;
+  padding: 9px;
   font-family: inherit;
-  color: var(--navy);
+  font-weight: 700;
+  color: #fff;
   background: transparent;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   cursor: pointer;
 }
-
-.travel-page .seg-btn.active { color: #fff; background: var(--navy); }
-.travel-page .panel-section[hidden] { display: none; }
+.travel-page .seg-btn.active { color: var(--navy); background: var(--green); }
 
 /* ---------- ورودی‌ها ---------- */
 .travel-page label {
   display: block;
   margin: 10px 0 6px;
   font-size: .86rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .travel-page input[type="text"],
@@ -114,147 +104,133 @@
 .travel-page select,
 .travel-page textarea {
   width: 100%;
-  padding: 11px 13px;
+  padding: 12px 14px;
   font-family: inherit;
   font-size: .92rem;
   color: var(--navy);
   background: var(--bg);
-  border: 1.5px solid transparent;
+  border: 1.5px solid var(--line);
   border-radius: 12px;
-  transition: border-color .15s, background .15s;
 }
-
 .travel-page input:focus,
 .travel-page select:focus,
 .travel-page textarea:focus {
   outline: 3px solid rgba(163, 204, 161, .45);
-  background: #fff;
   border-color: var(--green);
+  background: #fff;
 }
-
-.travel-page input::placeholder,
-.travel-page textarea::placeholder { color: var(--muted); }
 
 .travel-page .inline-row { display: flex; gap: 8px; }
 .travel-page .inline-row input { flex: 1; min-width: 0; }
 
 .travel-page .results-box {
-  max-height: 170px;
+  max-height: 180px;
   overflow-y: auto;
   margin-top: 8px;
   font-size: .84rem;
-  color: var(--muted);
 }
-
+.travel-page .results-box:empty { display: none; }
 .travel-page .result-item {
-  padding: 9px 10px;
-  color: var(--navy);
+  padding: 10px;
   border-bottom: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
 }
-
-.travel-page .result-item:hover { background: var(--green-soft); }
+.travel-page .result-item:hover { background: var(--soft); }
 
 /* ---------- دکمه‌ها ---------- */
 .travel-page .btn {
-  padding: 10px 18px;
+  padding: 11px 18px;
   font-family: inherit;
-  font-size: .92rem;
   font-weight: 700;
   white-space: nowrap;
   border: 0;
   border-radius: 12px;
   cursor: pointer;
-  transition: background .15s, transform .1s;
 }
-
-.travel-page .btn:active { transform: scale(.98); }
 .travel-page .btn-primary { color: #fff; background: var(--navy); }
-.travel-page .btn-primary:hover { background: var(--navy-deep); }
-.travel-page .btn-secondary { color: var(--navy); background: var(--green-soft); }
+.travel-page .btn-primary:hover { background: var(--night); }
+.travel-page .btn-secondary { color: var(--navy); background: var(--soft); }
 .travel-page .btn-secondary:hover { background: var(--green); }
 .travel-page .btn-small { padding: 9px 13px; font-size: .84rem; }
 .travel-page .btn:disabled { opacity: .55; cursor: wait; }
+.travel-page button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
-.travel-page button:focus-visible {
-  outline: 3px solid var(--green);
-  outline-offset: 2px;
-}
-
-/* ---------- مسیر: مبدا تا مقصد ---------- */
-.travel-page .summary {
-  margin: 14px 0 10px;
-  padding: 16px 20px;
-  background: var(--card);
+/* ---------- مسیر و فرم ---------- */
+.travel-page .summary,
+.travel-page .form-card {
+  padding: 20px;
+  background: #fff;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 22px;
 }
 
 .travel-page .summary-row {
   position: relative;
-  display: flex;
-  gap: 8px;
-  padding: 9px 30px 9px 0;
-  font-size: .92rem;
+  padding: 8px 28px 8px 0;
+  font-size: .9rem;
+  line-height: 1.8;
 }
-
 .travel-page .summary-row::before {
   content: "";
   position: absolute;
-  right: 2px;
+  right: 0;
   top: 14px;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border: 3px solid var(--navy);
   border-radius: 50%;
-  background: var(--card);
 }
-
-.travel-page .summary-row:last-child::before {
-  border-radius: 3px;
+.travel-page .summary-row + .summary-row::before {
   border-color: var(--green);
   background: var(--green);
+  border-radius: 3px;
 }
-
 .travel-page .summary-row:first-child::after {
   content: "";
   position: absolute;
-  right: 8px;
-  top: 29px;
-  height: calc(100% - 16px);
-  border-right: 2px dashed var(--line);
+  right: 6px;
+  top: 30px;
+  bottom: -12px;
+  border-right: 2px dashed #c5d1ca;
 }
+.travel-page .value { color: var(--muted); }
+.travel-page .value.filled { color: var(--navy); }
 
-.travel-page .summary-row b { white-space: nowrap; }
-.travel-page .summary-row .value { color: var(--muted); }
-.travel-page .summary-row .value.filled { color: var(--navy); }
-.travel-page .map-actions { margin-bottom: 22px; }
-
-/* ---------- فرم ---------- */
-.travel-page .form-card {
-  padding: 24px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-}
+.travel-page .map-actions { margin: 10px 0 14px; }
+.travel-page .map-actions .btn { width: 100%; }
 
 .travel-page .form-card h3 { margin: 0 0 16px; }
 .travel-page .form-group { margin-bottom: 16px; }
+.travel-page .form-card .btn-primary { width: 100%; padding: 15px; font-size: 1.05rem; }
 
-.travel-page .form-card .btn-primary {
-  width: 100%;
-  margin-top: 6px;
-  padding: 14px;
-  font-size: 1.02rem;
+.datepicker-plot-area { z-index: 2000 !important; font-family: inherit !important; }
+
+/* ---------- دسکتاپ: دو ستون ---------- */
+@media (min-width: 960px) {
+  .travel-page .map-wrap {
+    float: right;
+    width: calc(100% - 420px);
+  }
+
+  .travel-page #map {
+    height: calc(100vh - 60px);
+    min-height: 620px;
+  }
+
+  .travel-page .summary,
+  .travel-page .map-actions,
+  .travel-page .form-card {
+    width: 400px;
+    margin-right: auto;
+    margin-left: 0;
+  }
 }
 
 /* ---------- موبایل ---------- */
 @media (max-width: 720px) {
-  .travel-page h2 { padding: 18px; font-size: 1.3rem; }
+  .travel-page { padding: 0 12px; }
   .travel-page #map { height: 360px; }
-
-  /* پنل زیر نقشه می‌رود تا نقشه پوشیده نشود */
   .travel-page .map-panel {
     position: static;
     width: auto;
@@ -262,8 +238,4 @@
     border: 1px solid var(--line);
     box-shadow: none;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .travel-page * { transition: none !important; }
 }
